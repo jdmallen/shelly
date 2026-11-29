@@ -282,7 +282,6 @@ internal sealed partial class WindowsProcessTree : IProcessTree
 		uint processId);
 
 	[LibraryImport("kernel32.dll")]
-	[return: MarshalAs(UnmanagedType.Bool)]
 	private static partial void CloseHandle(IntPtr handle);
 
 	[LibraryImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW")]
