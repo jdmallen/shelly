@@ -90,7 +90,15 @@ internal sealed class ShellyConfig
 		if (!File.Exists(path))
 		{
 			var defaults = new ShellyConfig();
-			TryWriteDefaults(path, defaults);
+			try
+			{
+				defaults.Save(path);
+			}
+			catch (Exception ex) when (ex is IOException
+										   or UnauthorizedAccessException)
+			{
+				// Non-fatal: the defaults stay in memory.
+			}
 
 			return defaults;
 		}
@@ -182,27 +190,6 @@ internal sealed class ShellyConfig
 			: Path.Combine(home, ".config");
 
 		return Path.Combine(baseDir, "shelly", "config.json");
-	}
-
-	private static void TryWriteDefaults(string path, ShellyConfig defaults)
-	{
-		try
-		{
-			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-			using FileStream stream = File.Create(path);
-			JsonSerializer.Serialize(
-				stream,
-				defaults,
-				ShellyConfigJsonContext.Default.ShellyConfig);
-		}
-		catch (IOException)
-		{
-			// Non-fatal — defaults remain in-memory.
-		}
-		catch (UnauthorizedAccessException)
-		{
-			// Non-fatal — defaults remain in-memory.
-		}
 	}
 }
 
