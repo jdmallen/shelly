@@ -107,7 +107,7 @@ internal sealed class ReplLoop
 					line = await ReadPipedInputAsync(cancellationToken);
 					if (line is null)
 					{
-						return ReplResult.Failed();
+						return new ReplResult.Failed();
 					}
 				}
 				else
@@ -117,7 +117,7 @@ internal sealed class ReplLoop
 
 				if (string.IsNullOrWhiteSpace(line))
 				{
-					return ReplResult.Quit();
+					return new ReplResult.Quit();
 				}
 
 				prompt = line.Trim();
@@ -167,34 +167,23 @@ internal sealed class ReplLoop
 					_io.WriteError(Strings.HiddenCharactersWarning);
 				}
 
-				return ReplResult.Quit();
+				return new ReplResult.Quit();
 			}
 
-			(ActionOutcome outcome, string? refinement) =
-				await ActOnSuggestionAsync(
-					suggestion,
-					_context,
-					cancellationToken);
-
-			switch (outcome)
+			switch (await ActOnSuggestionAsync(
+						suggestion,
+						_context,
+						cancellationToken))
 			{
-				case ActionOutcome.Execute:
-					return ReplResult.Execute(suggestion);
-				case ActionOutcome.Edit:
-					return ReplResult.Edit(suggestion);
-				case ActionOutcome.Quit:
-					return ReplResult.Quit();
-				case ActionOutcome.Retry:
-					prompt = Prompts.Retry(prompt, suggestion, refinement);
+				case ReplResult result:
+					return result;
+				case Retry retry:
+					prompt = Prompts.Retry(
+						prompt,
+						suggestion,
+						retry.Refinement);
 
-					continue;
-				default:
-#pragma warning disable CA2208
-					throw new ArgumentOutOfRangeException(
-						nameof(outcome),
-						outcome,
-						@"Unexpected action outcome");
-#pragma warning restore CA2208
+					break;
 			}
 		}
 	}
@@ -325,10 +314,10 @@ internal sealed class ReplLoop
 			_io.WriteError(message);
 		}
 
-		return ReplResult.Failed();
+		return new ReplResult.Failed();
 	}
 
-	private async Task<(ActionOutcome, string?)> ActOnSuggestionAsync(
+	private async Task<MenuOutcome> ActOnSuggestionAsync(
 		string suggestion,
 		ShellContext context,
 		CancellationToken cancellationToken)
@@ -359,10 +348,10 @@ internal sealed class ReplLoop
 			switch (choice)
 			{
 				case ConsoleKey.X:
-					return (ActionOutcome.Execute, null);
+					return new ReplResult.Execute(suggestion);
 
 				case ConsoleKey.E when _editEnabled:
-					return (ActionOutcome.Edit, null);
+					return new ReplResult.Edit(suggestion);
 
 				case ConsoleKey.P:
 					_io.WriteLine(Strings.Explaining, ConsoleColor.Cyan);
@@ -412,7 +401,7 @@ internal sealed class ReplLoop
 							Strings.CopiedToClipboard,
 							ConsoleColor.Green);
 
-						return (ActionOutcome.Quit, null);
+						return new ReplResult.Quit();
 					}
 					catch (Exception ex)
 					{
@@ -436,13 +425,13 @@ internal sealed class ReplLoop
 						ConsoleColor.Cyan);
 					string? refinement = _io.ReadLine();
 
-					return (ActionOutcome.Retry, refinement);
+					return new Retry(refinement);
 
 				case ConsoleKey.Q:
 				case ConsoleKey.Escape:
 					_io.WriteLine(Strings.Goodbye);
 
-					return (ActionOutcome.Quit, null);
+					return new ReplResult.Quit();
 
 				default:
 					_io.WriteLine(
@@ -508,36 +497,24 @@ internal sealed class ReplLoop
 		}
 	}
 
-	private enum ActionOutcome
-	{
-		Execute,
-		Edit,
-		Retry,
-		Quit,
-	}
+	// What the menu leads to: the end of the run, or another request with
+	// the user's refinement.
+	private union MenuOutcome(ReplResult, Retry);
+
+	private sealed record Retry(string? Refinement);
 }
 
-internal enum ReplAction
+/// <summary>How a run of the loop ended.</summary>
+internal closed record ReplResult
 {
-	Quit,
-	Execute,
-	Edit,
+	public sealed record Quit : ReplResult;
 
-	/// <summary>The model call failed or gave no suggestion; exit non-zero.</summary>
-	Failed,
-}
+	/// <summary>
+	/// The model call failed or gave no suggestion; exit non-zero.
+	/// </summary>
+	public sealed record Failed : ReplResult;
 
-internal readonly record struct ReplResult(ReplAction Action, string? Command)
-{
-	public bool ShouldExecute => Action == ReplAction.Execute;
+	public sealed record Execute(string Command) : ReplResult;
 
-	public static ReplResult Execute(string command)
-		=> new(ReplAction.Execute, command);
-
-	public static ReplResult Edit(string command)
-		=> new(ReplAction.Edit, command);
-
-	public static ReplResult Quit() => new(ReplAction.Quit, null);
-
-	public static ReplResult Failed() => new(ReplAction.Failed, null);
+	public sealed record Edit(string Command) : ReplResult;
 }

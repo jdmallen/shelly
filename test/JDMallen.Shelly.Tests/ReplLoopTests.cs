@@ -41,8 +41,9 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.True(result.ShouldExecute);
-		Assert.Equal("ls -la", result.Command);
+		Assert.Equal(
+			"ls -la",
+			Assert.IsType<ReplResult.Execute>(result).Command);
 		Assert.Single(_provider.SuggestionPrompts);
 		Assert.Equal("list files", _provider.SuggestionPrompts[0]);
 	}
@@ -56,9 +57,9 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop(true)
 			.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Edit, result.Action);
-		Assert.False(result.ShouldExecute);
-		Assert.Equal("ls -la", result.Command);
+		Assert.Equal(
+			"ls -la",
+			Assert.IsType<ReplResult.Edit>(result).Command);
 	}
 
 	[Fact]
@@ -71,7 +72,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Contains("Invalid choice", _io.Output.ToString());
 		Assert.DoesNotContain("]dit", _io.Output.ToString());
 	}
@@ -89,7 +90,7 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Empty(_clipboard.SetTexts);
 		Assert.Contains("Invalid choice", _io.Output.ToString());
 		Assert.DoesNotContain("]opy", _io.Output.ToString());
@@ -105,8 +106,7 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.False(result.ShouldExecute);
-		Assert.Null(result.Command);
+		Assert.IsType<ReplResult.Quit>(result);
 	}
 
 	[Fact]
@@ -119,7 +119,7 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Quit>(result);
 	}
 
 	[Fact]
@@ -132,7 +132,7 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Single(_clipboard.SetTexts);
 		Assert.Equal("ls -la", _clipboard.SetTexts[0]);
 	}
@@ -150,8 +150,9 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.True(result.ShouldExecute);
-		Assert.Equal("ls -laSh", result.Command);
+		Assert.Equal(
+			"ls -laSh",
+			Assert.IsType<ReplResult.Execute>(result).Command);
 		Assert.Equal(2, _provider.SuggestionPrompts.Count);
 		Assert.Equal("list files", _provider.SuggestionPrompts[0]);
 		Assert.Equal(
@@ -172,8 +173,9 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.True(result.ShouldExecute);
-		Assert.Equal("ls -la", result.Command);
+		Assert.Equal(
+			"ls -la",
+			Assert.IsType<ReplResult.Execute>(result).Command);
 		Assert.Equal(
 			Prompts.Retry("list files", "ls", null),
 			_provider.SuggestionPrompts[1]);
@@ -212,7 +214,7 @@ public class ReplLoopTests
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
 		// No ReadKey was queued: reaching the menu would have thrown.
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Equal(["list files"], _provider.SuggestionPrompts);
 		Assert.Equal($"ls -la{Environment.NewLine}", _io.Output.ToString());
 
@@ -269,7 +271,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Equal([input], _provider.SuggestionPrompts);
 		Assert.Equal(
 			[Strings.PipedInputLarge(128, 32768, 64)],
@@ -286,7 +288,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Empty(_provider.SuggestionPrompts);
 		Assert.Contains(Strings.PipedInputNotSent, _io.Errors.ToString());
 	}
@@ -300,7 +302,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Empty(_provider.SuggestionPrompts);
 		string errors = _io.Errors.ToString();
 		Assert.Contains(Strings.PipedInputLarge(65, 16385, 64), errors);
@@ -329,7 +331,7 @@ public class ReplLoopTests
 				pipedInput: new PipedInputConfig { ConfirmKilobytes = 1 })
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Equal(
 			[Strings.PipedInputLarge(2, 257, 1)],
 			_io.TerminalMessages);
@@ -343,7 +345,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Empty(_provider.SuggestionPrompts);
 	}
 
@@ -356,7 +358,7 @@ public class ReplLoopTests
 				pipedInput: new PipedInputConfig { MaxKilobytes = 1 })
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Empty(_io.TerminalMessages);
 		Assert.Empty(_provider.SuggestionPrompts);
 		Assert.Contains(Strings.PipedInputTooLarge(1), _io.Errors.ToString());
@@ -373,7 +375,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Empty(_io.TerminalMessages);
 		Assert.Contains(
 			Strings.PipedInputTooLarge(PipedInputConfig.DEFAULT_MAX_KILOBYTES),
@@ -394,7 +396,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Equal(
 			[Strings.PipedInputStillArriving(128, 32768, 64)],
 			_io.TerminalMessages);
@@ -414,7 +416,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Equal(
 			[$"{start} and a little more"],
 			_provider.SuggestionPrompts);
@@ -443,7 +445,7 @@ public class ReplLoopTests
 		ReplResult result =
 			await loop.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Single(_io.TerminalMessages);
 		Assert.Empty(_provider.SuggestionPrompts);
 	}
@@ -458,7 +460,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Empty(_provider.SuggestionPrompts);
 		string errors = _io.Errors.ToString();
 		Assert.Contains(Strings.PipedInputStillArriving(65, 16385, 64), errors);
@@ -477,7 +479,7 @@ public class ReplLoopTests
 				pipedInput: new PipedInputConfig { MaxKilobytes = 256 })
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Single(_io.TerminalMessages);
 		Assert.Empty(_provider.SuggestionPrompts);
 		Assert.Contains(Strings.PipedInputTooLarge(256), _io.Errors.ToString());
@@ -512,7 +514,7 @@ public class ReplLoopTests
 			_io.Output.ToString());
 		Assert.DoesNotContain('\u001b', _io.Output.ToString());
 		Assert.Contains(Strings.HiddenCharactersWarning, _io.Output.ToString());
-		Assert.Equal(hidden, result.Command);
+		Assert.Equal(hidden, Assert.IsType<ReplResult.Execute>(result).Command);
 	}
 
 	[Fact]
@@ -599,7 +601,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Equal($"{Strings.WhatToDo} ", _io.Errors.ToString());
 		Assert.Equal($"ls -la{Environment.NewLine}", _io.Output.ToString());
 	}
@@ -613,7 +615,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Equal($"ls -la{Environment.NewLine}", _io.Output.ToString());
 	}
 
@@ -627,7 +629,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Contains("network down", _io.Errors.ToString());
 		Assert.Equal(string.Empty, _io.Output.ToString());
 	}
@@ -646,7 +648,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Contains(expectedError, _io.Errors.ToString());
 		Assert.Equal(string.Empty, _io.Output.ToString());
 	}
@@ -664,8 +666,9 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.True(result.ShouldExecute);
-		Assert.Equal("ls -la", result.Command);
+		Assert.Equal(
+			"ls -la",
+			Assert.IsType<ReplResult.Execute>(result).Command);
 		Assert.Single(_provider.SuggestionPrompts);
 		Assert.Single(_provider.ExplanationCommands);
 		Assert.Equal("ls -la", _provider.ExplanationCommands[0]);
@@ -682,7 +685,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.True(result.ShouldExecute);
+		Assert.IsType<ReplResult.Execute>(result);
 		Assert.Equal("find large files", _provider.SuggestionPrompts[0]);
 	}
 
@@ -694,7 +697,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync(null, TestContext.Current.CancellationToken);
 
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Empty(_provider.SuggestionPrompts);
 	}
 
@@ -706,8 +709,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync("anything", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Contains("No suggestion received", _io.Output.ToString());
 	}
 
@@ -720,8 +722,7 @@ public class ReplLoopTests
 		ReplResult result = await NewLoop()
 			.RunAsync("anything", TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Contains("network down", _io.Output.ToString());
 	}
 
@@ -738,7 +739,7 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Contains("explain broke", _io.Output.ToString());
 		Assert.Single(_provider.ExplanationCommands);
 	}
@@ -755,8 +756,7 @@ public class ReplLoopTests
 			"clean the build dir",
 			TestContext.Current.CancellationToken);
 
-		Assert.Equal(ReplAction.Failed, result.Action);
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Failed>(result);
 		Assert.DoesNotContain("rm -rf", _io.Output.ToString());
 		Assert.Contains("cut off", _io.Output.ToString());
 		Assert.Equal(1, loop.SessionUsage.Requests);
@@ -775,8 +775,9 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.True(result.ShouldExecute);
-		Assert.Equal("ls -la", result.Command);
+		Assert.Equal(
+			"ls -la",
+			Assert.IsType<ReplResult.Execute>(result).Command);
 		Assert.DoesNotContain("Lists every fi", _io.Output.ToString());
 		Assert.Contains("cut off", _io.Output.ToString());
 	}
@@ -792,7 +793,7 @@ public class ReplLoopTests
 			= await NewLoop()
 				.RunAsync("list files", TestContext.Current.CancellationToken);
 
-		Assert.False(result.ShouldExecute);
+		Assert.IsType<ReplResult.Quit>(result);
 		Assert.Contains("Invalid choice", _io.Output.ToString());
 
 		// Provider should have been queried exactly once — invalid key doesn't re-fetch.

@@ -36,21 +36,14 @@ internal sealed class SessionRunner(
 		// spent either way.
 		RecordUsageOnce();
 
-		if (result.Action == ReplAction.Failed)
+		return result switch
 		{
-			return 1;
-		}
-
-		if (string.IsNullOrWhiteSpace(result.Command))
-		{
-			return 0;
-		}
-
-		return result.Action switch
-		{
-			ReplAction.Execute => await ExecuteAsync(result.Command),
-			ReplAction.Edit    => WriteEditHandoff(result.Command),
-			_                  => 0,
+			ReplResult.Failed => 1,
+			ReplResult.Quit   => 0,
+			ReplResult.Execute { Command: var command } =>
+				await ExecuteAsync(command),
+			ReplResult.Edit { Command: var command } =>
+				WriteEditHandoff(command),
 		};
 	}
 
