@@ -54,6 +54,8 @@ internal sealed class ShellyConfig
 	[JsonPropertyName("openai")]
 	public OpenAIConfig OpenAI { get; set; } = new();
 
+	public PipedInputConfig PipedInput { get; set; } = new();
+
 	/// <summary>
 	/// Whether the REPL shows the run's token count after the menu options.
 	/// Usage is still added to the lifetime totals when this is off.
@@ -554,6 +556,29 @@ internal readonly record struct AzureSetting(
 			? new AzureSetting(null, null)
 			: new AzureSetting(fromEnvironment.Trim(), deprecatedVariable);
 	}
+}
+
+/// <summary>
+/// Limits on a prompt piped into shelly (<c>cat big.log | shelly</c>), which
+/// is sent whole. A null, zero or negative value means no limit.
+/// </summary>
+internal sealed class PipedInputConfig
+{
+	internal const int DEFAULT_CONFIRM_KILOBYTES = 64;
+
+	/// <summary>
+	/// Past this many KB (UTF-8) someone has to confirm the cost before the
+	/// input is sent.
+	/// </summary>
+	public int? ConfirmKilobytes { get; set; } = DEFAULT_CONFIRM_KILOBYTES;
+
+	/// <summary>
+	/// <see cref="ConfirmKilobytes" /> in bytes; null when shelly never asks.
+	/// </summary>
+	internal long? ConfirmBytes => ToBytes(ConfirmKilobytes);
+
+	private static long? ToBytes(int? kilobytes) =>
+		kilobytes > 0 ? kilobytes * 1024L : null;
 }
 
 [JsonSourceGenerationOptions(

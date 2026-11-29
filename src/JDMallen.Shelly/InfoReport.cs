@@ -110,6 +110,7 @@ internal static class InfoReport
 		rows.Add(
 			("shell",
 				$"{shell.DisplayName} ({string.Join(' ', [shell.Executable, .. shell.CommandFlags])})"));
+		rows.Add(("stdin", DescribePipedInput(config.PipedInput)));
 
 		StringBuilder report =
 			new StringBuilder(versionLine).AppendLine().AppendLine();
@@ -238,6 +239,14 @@ internal static class InfoReport
 				$"  {$"{label}:".PadRight(labelWidth)} {value}");
 		}
 	}
+
+	/// <summary>When piped input needs a yes before it's sent.</summary>
+	private static string DescribePipedInput(PipedInputConfig pipedInput) =>
+		pipedInput.ConfirmBytes is null
+			? "piped input sent without asking (pipedInput.confirmKilobytes)"
+			: string.Create(
+				CultureInfo.CurrentCulture,
+				$"piped input over {pipedInput.ConfirmKilobytes:N0} KB asks first");
 
 	private static List<(string Label, string Value)> UsageRows(
 		UsageReport usage,

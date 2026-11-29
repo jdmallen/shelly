@@ -161,7 +161,8 @@ internal static class Program
 			provider,
 			IO,
 			context,
-			config.ShowTokenUsage);
+			config.ShowTokenUsage,
+			config.PipedInput);
 
 		return await new SessionRunner(
 				loop,

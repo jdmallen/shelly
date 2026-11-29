@@ -10,6 +10,7 @@ internal sealed class ReplLoop
 	private readonly bool _editEnabled;
 	private readonly bool _clipboardEnabled;
 	private readonly bool _showTokenUsage;
+	private readonly PipedInputConfig _pipedInput;
 	private readonly ShellContext _context;
 
 	internal ReplLoop(
@@ -18,7 +19,8 @@ internal sealed class ReplLoop
 		IClipboard clipboard,
 		bool editEnabled = false,
 		ShellContext? context = null,
-		bool showTokenUsage = true)
+		bool showTokenUsage = true,
+		PipedInputConfig? pipedInput = null)
 	{
 		_provider = provider;
 		_context = context ?? ShellContext.Detect();
@@ -27,20 +29,23 @@ internal sealed class ReplLoop
 		_editEnabled = editEnabled;
 		_clipboardEnabled = clipboard.IsAvailable;
 		_showTokenUsage = showTokenUsage;
+		_pipedInput = pipedInput ?? new PipedInputConfig();
 	}
 
 	public ReplLoop(
 		IChatProvider provider,
 		IConsoleIO io,
 		ShellContext context,
-		bool showTokenUsage = true)
+		bool showTokenUsage = true,
+		PipedInputConfig? pipedInput = null)
 		: this(
 			provider,
 			io,
 			new SystemClipboard(),
 			EditHandoff.IsEnabled,
 			context,
-			showTokenUsage)
+			showTokenUsage,
+			pipedInput)
 	{
 	}
 
@@ -190,20 +195,15 @@ internal sealed class ReplLoop
 	}
 
 	/// <summary>
-	/// Piped input is sent whole; past this many UTF-8 bytes someone has to
-	/// confirm the cost first (<c>cat big.log | shelly</c>).
-	/// </summary>
-	internal const int LARGE_PIPED_INPUT_BYTES = 64 * 1024;
-
-	/// <summary>
-	/// True when <paramref name="input" /> is small, or someone at the
+	/// True when <paramref name="input" /> is within
+	/// <see cref="PipedInputConfig.ConfirmKilobytes" />, or someone at the
 	/// terminal agrees to send it anyway after seeing its size. With no
 	/// terminal to ask, nothing is sent.
 	/// </summary>
 	private bool ConfirmLargePipedInput(string input)
 	{
 		int bytes = Encoding.UTF8.GetByteCount(input);
-		if (bytes <= LARGE_PIPED_INPUT_BYTES)
+		if (_pipedInput.ConfirmBytes is not { } limit || bytes <= limit)
 		{
 			return true;
 		}
@@ -213,7 +213,7 @@ internal sealed class ReplLoop
 		string warning = Strings.PipedInputLarge(
 			(bytes + 1023) / 1024,
 			(input.Length + 3) / 4,
-			LARGE_PIPED_INPUT_BYTES / 1024);
+			(int)(limit / 1024));
 		switch (_io.ConfirmOnTerminal(warning, Strings.SendAnywayPrompt))
 		{
 			case true:

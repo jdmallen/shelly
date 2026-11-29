@@ -12,12 +12,18 @@ public class ReplLoopTests
 	private readonly FakeConsoleIO _io = new();
 	private readonly FakeClipboard _clipboard = new();
 
-	private ReplLoop NewLoop(bool editEnabled = false) => new(
+	private const int CONFIRM_BYTES =
+		PipedInputConfig.DEFAULT_CONFIRM_KILOBYTES * 1024;
+
+	private ReplLoop NewLoop(
+		bool editEnabled = false,
+		PipedInputConfig? pipedInput = null) => new(
 		_provider,
 		_io,
 		_clipboard,
 		editEnabled,
-		new ShellContext(Shell.FromNameOrPath("bash"), "os", "/pwd"));
+		new ShellContext(Shell.FromNameOrPath("bash"), "os", "/pwd"),
+		pipedInput: pipedInput);
 
 	[Fact]
 	public async Task Execute_ReturnsExecuteResultWithSuggestion()
@@ -237,7 +243,7 @@ public class ReplLoopTests
 	public async Task PipedInput_AtTheLimit_IsSentWithoutAsking()
 	{
 		string input =
-			PipeIn(new string('a', ReplLoop.LARGE_PIPED_INPUT_BYTES));
+			PipeIn(new string('a', CONFIRM_BYTES));
 		_provider.SuggestionResponses.Enqueue("ls");
 
 		await NewLoop().RunAsync(null, TestContext.Current.CancellationToken);
@@ -250,7 +256,7 @@ public class ReplLoopTests
 	public async Task PipedInput_OverTheLimit_ShowsSizeAndSendsAllOnYes()
 	{
 		string input =
-			PipeIn(new string('a', ReplLoop.LARGE_PIPED_INPUT_BYTES * 2));
+			PipeIn(new string('a', CONFIRM_BYTES * 2));
 		_io.TerminalAnswer = true;
 		_provider.SuggestionResponses.Enqueue("ls");
 
@@ -268,7 +274,7 @@ public class ReplLoopTests
 	[Fact]
 	public async Task PipedInput_OverTheLimit_SendsNothingOnNo()
 	{
-		PipeIn(new string('a', ReplLoop.LARGE_PIPED_INPUT_BYTES + 1));
+		PipeIn(new string('a', CONFIRM_BYTES + 1));
 		_io.TerminalAnswer = false;
 
 		ReplResult result = await NewLoop()
@@ -282,7 +288,7 @@ public class ReplLoopTests
 	[Fact]
 	public async Task PipedInput_OverTheLimit_NoTerminal_SendsNothing()
 	{
-		PipeIn(new string('a', ReplLoop.LARGE_PIPED_INPUT_BYTES + 1));
+		PipeIn(new string('a', CONFIRM_BYTES + 1));
 		_io.TerminalAnswer = null;
 
 		ReplResult result = await NewLoop()
@@ -299,12 +305,42 @@ public class ReplLoopTests
 	public async Task PipedInput_SizeIsMeasuredInUtf8Bytes()
 	{
 		// 3 bytes each: over 64 KB with only a third as many characters.
-		PipeIn(new string('語', (ReplLoop.LARGE_PIPED_INPUT_BYTES / 3) + 1));
+		PipeIn(new string('語', (CONFIRM_BYTES / 3) + 1));
 		_io.TerminalAnswer = false;
 
 		await NewLoop().RunAsync(null, TestContext.Current.CancellationToken);
 
 		Assert.Single(_io.TerminalMessages);
+	}
+
+	[Fact]
+	public async Task PipedInput_ConfiguredLimit_AsksPastIt()
+	{
+		PipeIn(new string('a', 1025));
+		_io.TerminalAnswer = false;
+
+		ReplResult result = await NewLoop(
+				pipedInput: new PipedInputConfig { ConfirmKilobytes = 1 })
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.Equal(
+			[Strings.PipedInputLarge(2, 257, 1)],
+			_io.TerminalMessages);
+	}
+
+	[Fact]
+	public async Task PipedInput_NoLimit_IsSentWithoutAsking()
+	{
+		string input = PipeIn(new string('a', CONFIRM_BYTES * 2));
+		_provider.SuggestionResponses.Enqueue("ls");
+
+		await NewLoop(
+				pipedInput: new PipedInputConfig { ConfirmKilobytes = null })
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Empty(_io.TerminalMessages);
+		Assert.Equal([input], _provider.SuggestionPrompts);
 	}
 
 	[Fact]

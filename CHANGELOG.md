@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`pipedInput.confirmKilobytes`**: the size past which piped input needs a
+  yes on the terminal before it's sent, default 64 as before. `0`, `null` or
+  a negative value sends any size without asking. Shown by `--info`.
+
 ## [1.9.0]
 
 ### Added

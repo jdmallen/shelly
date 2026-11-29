@@ -309,6 +309,16 @@ public class InfoReportTests
 		Assert.Contains("error:    unknown provider", report);
 	}
 
+	[Fact]
+	public void PipedInput_ReportsTheConfirmLimit() => Assert.Contains(
+		"piped input over 64 KB asks first",
+		Build(new ShellyConfig()));
+
+	[Fact]
+	public void PipedInput_NoLimit_SaysItNeverAsks() => Assert.Contains(
+		"piped input sent without asking (pipedInput.confirmKilobytes)",
+		Build(new ShellyConfig { PipedInput = { ConfirmKilobytes = 0 } }));
+
 	private const string USAGE_PATH = "/home/me/.local/share/shelly/usage.json";
 
 	private string BuildWithUsage(

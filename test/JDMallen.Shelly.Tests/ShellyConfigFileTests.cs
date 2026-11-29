@@ -191,4 +191,35 @@ public sealed class ShellyConfigFileTests : IDisposable
 	[Fact]
 	public void AzureSetting_NeitherSource_IsNotSet() => Assert.False(
 		new AzureConfig().ResolveEndpoint(_ => null).IsSet);
+
+	[Fact]
+	public void PipedInput_Missing_DefaultsTo64Kilobytes()
+	{
+		File.WriteAllText(ConfigPath, "{}");
+
+		ShellyConfig loaded = ShellyConfig.Load(
+			ConfigPath,
+			out string? parseError);
+
+		Assert.Null(parseError);
+		Assert.Equal(64 * 1024, loaded.PipedInput.ConfirmBytes);
+	}
+
+	[Theory]
+	[InlineData("null")]
+	[InlineData("0")]
+	[InlineData("-1")]
+	public void PipedInput_NullZeroOrNegative_MeansNoLimit(string value)
+	{
+		File.WriteAllText(
+			ConfigPath,
+			$$$"""{"pipedInput":{"confirmKilobytes":{{{value}}}}}""");
+
+		ShellyConfig loaded = ShellyConfig.Load(
+			ConfigPath,
+			out string? parseError);
+
+		Assert.Null(parseError);
+		Assert.Null(loaded.PipedInput.ConfirmBytes);
+	}
 }

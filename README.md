@@ -197,6 +197,9 @@ Default contents:
     "timeoutSeconds": 300,
     "maxTokens": 2048
   },
+  "pipedInput": {
+    "confirmKilobytes": 64
+  },
   "showTokenUsage": true
 }
 ```
@@ -381,7 +384,9 @@ press Enter), configure, show `--info`, or exit (`0` or Esc). In the wizard,
 input is piped in, the menu is skipped and shelly reads the prompt directly, as
 before. Piped input is sent whole; past 64 KB shelly shows its size and an
 estimated token count and asks on the terminal before sending it (with no
-terminal to ask, as under cron, it sends nothing and exits 1).
+terminal to ask, as under cron, it sends nothing and exits 1). The limit is
+`pipedInput.confirmKilobytes` in `config.json`; `0`, `null` or a negative
+value sends input of any size without asking.
 
 Quotation marks around the prompt are optional — `shelly` joins all positional
 arguments into a single prompt. Use quotes only when the prompt contains
