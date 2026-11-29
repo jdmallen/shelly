@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>Dữ liệu từ pipe có {0:N0} KB, khoảng {1:N0} token (ước tính), vượt giới hạn {2:N0} KB.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>Dữ liệu từ pipe vẫn đang đến: đến giờ {0:N0} KB, khoảng {1:N0} token (ước tính), vượt giới hạn {2:N0} KB.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>Dữ liệu từ pipe vượt mức tối đa {0:N0} KB (pipedInput.maxKilobytes) nên chưa gửi gì cả.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Vẫn gửi chứ?</value>
 	</data>

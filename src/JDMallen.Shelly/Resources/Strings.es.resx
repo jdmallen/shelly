@@ -68,6 +68,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>La entrada canalizada ocupa {0:N0} KB, unos {1:N0} tokens (estimado), más que el límite de {2:N0} KB.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>La entrada canalizada sigue llegando: {0:N0} KB por ahora, unos {1:N0} tokens (estimado), más que el límite de {2:N0} KB.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>La entrada canalizada supera el máximo de {0:N0} KB (pipedInput.maxKilobytes), así que no se envió nada.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>¿Enviarla de todos modos?</value>
 	</data>

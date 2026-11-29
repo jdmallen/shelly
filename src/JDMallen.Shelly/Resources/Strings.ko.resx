@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>파이프 입력이 {0:N0}KB, 약 {1:N0}개 토큰(추정)으로 {2:N0}KB 제한을 넘습니다.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>파이프 입력이 아직 들어오는 중입니다. 지금까지 {0:N0}KB, 약 {1:N0}개 토큰(추정)으로 {2:N0}KB 제한을 넘습니다.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>파이프 입력이 최대 {0:N0}KB(pipedInput.maxKilobytes)를 넘어서 아무것도 보내지 않았습니다.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>그래도 보낼까요?</value>
 	</data>

@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>管線輸入為 {0:N0} KB，約 {1:N0} 個 token（估算），超過了 {2:N0} KB 的上限。</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>管線輸入仍在傳入：目前 {0:N0} KB，約 {1:N0} 個 token（估算），超過了 {2:N0} KB 的上限。</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>管線輸入超過了 {0:N0} KB 的最大值（pipedInput.maxKilobytes），因此未傳送任何內容。</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>仍要傳送嗎？</value>
 	</data>

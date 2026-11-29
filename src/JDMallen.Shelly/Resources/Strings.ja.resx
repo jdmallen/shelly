@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>パイプからの入力は {0:N0} KB、推定約 {1:N0} トークンで、上限の {2:N0} KB を超えています。</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>パイプからの入力はまだ届いています。現時点で {0:N0} KB、推定約 {1:N0} トークンで、上限の {2:N0} KB を超えています。</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>パイプからの入力が最大の {0:N0} KB (pipedInput.maxKilobytes) を超えたため、何も送信されませんでした。</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>それでも送信しますか?</value>
 	</data>

@@ -10,8 +10,22 @@ internal sealed class FakeConsoleIO : IConsoleIO
 
 	public bool IsOutputRedirected { get; set; }
 
-	/// <summary>The rest of stdin, for <see cref="ReadToEnd" />.</summary>
+	/// <summary>
+	/// The rest of stdin, for <see cref="ReadInputAsync" />: the part that
+	/// arrives at once.
+	/// </summary>
 	public string StdinRemainder { get; set; } = string.Empty;
+
+	/// <summary>
+	/// True: after <see cref="StdinRemainder" /> the pipe stays open and quiet
+	/// (<c>tail -f</c>) until <see cref="ConfirmOnTerminal" /> is answered,
+	/// then <see cref="StdinAfterAnswer" /> arrives and the input ends.
+	/// </summary>
+	public bool StdinStaysOpen { get; set; }
+
+	public string StdinAfterAnswer { get; set; } = string.Empty;
+
+	private TaskCompletionSource? _stdinQuietUntilAnswer;
 
 	public Queue<string?> ReadLines { get; } = new();
 
@@ -36,7 +50,25 @@ internal sealed class FakeConsoleIO : IConsoleIO
 	public string? ReadLine()
 		=> ReadLines.Count == 0 ? null : ReadLines.Dequeue();
 
-	public string ReadToEnd() => StdinRemainder;
+	public async Task<int> ReadInputAsync(Memory<char> buffer)
+	{
+		if (StdinRemainder.Length == 0 && StdinStaysOpen)
+		{
+			_stdinQuietUntilAnswer ??= new TaskCompletionSource();
+			await _stdinQuietUntilAnswer.Task;
+			StdinStaysOpen = false;
+			StdinRemainder = StdinAfterAnswer;
+		}
+
+		int count = Math.Min(buffer.Length, StdinRemainder.Length);
+		StdinRemainder.AsSpan(0, count).CopyTo(buffer.Span);
+		StdinRemainder = StdinRemainder[count..];
+
+		return count;
+	}
+
+	/// <summary>Characters of stdin not read yet.</summary>
+	public int UnreadStdin => StdinRemainder.Length;
 
 	/// <summary>
 	/// The terminal's answer to <see cref="ConfirmOnTerminal" />; null means
@@ -49,6 +81,7 @@ internal sealed class FakeConsoleIO : IConsoleIO
 	public bool? ConfirmOnTerminal(string message, string question)
 	{
 		TerminalMessages.Add(message);
+		_stdinQuietUntilAnswer?.TrySetResult();
 
 		return TerminalAnswer;
 	}

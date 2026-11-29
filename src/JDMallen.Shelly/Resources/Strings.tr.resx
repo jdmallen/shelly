@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>Pipe ile gelen girdi {0:N0} KB, yaklaşık {1:N0} token (tahmini); {2:N0} KB sınırını aşıyor.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>Pipe ile gelen girdi hâlâ geliyor: şu ana kadar {0:N0} KB, yaklaşık {1:N0} token (tahmini); {2:N0} KB sınırını aşıyor.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>Pipe ile gelen girdi {0:N0} KB üst sınırını (pipedInput.maxKilobytes) aşıyor, bu yüzden hiçbir şey gönderilmedi.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Yine de gönderilsin mi?</value>
 	</data>

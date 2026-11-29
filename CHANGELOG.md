@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`pipedInput.confirmKilobytes`**: the size past which piped input needs a
   yes on the terminal before it's sent, default 64 as before. `0`, `null` or
   a negative value sends any size without asking. Shown by `--info`.
+- **`pipedInput.maxKilobytes`**: piped input past this size is refused
+  without being read further, default 4096 (4 MB, about a million tokens).
+
+### Fixed
+
+- **`yes | shelly` ran out of memory**: piped input was read whole before
+  its size was checked. shelly now reads up to the limit, and past the
+  maximum it stops and exits 1.
+- **`tail -f app.log | shelly` waited forever**: input still arriving past
+  the confirm limit is now asked about with the size so far, and the rest is
+  read after a yes.
 
 ## [1.9.0]
 

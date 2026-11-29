@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>Dane z potoku mają {0:N0} KB, około {1:N0} tokenów (szacunkowo), więcej niż limit {2:N0} KB.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>Dane z potoku wciąż napływają: na razie {0:N0} KB, około {1:N0} tokenów (szacunkowo), więcej niż limit {2:N0} KB.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>Dane z potoku przekraczają maksimum {0:N0} KB (pipedInput.maxKilobytes), więc nic nie zostało wysłane.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Wysłać mimo to?</value>
 	</data>

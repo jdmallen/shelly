@@ -240,13 +240,24 @@ internal static class InfoReport
 		}
 	}
 
-	/// <summary>When piped input needs a yes before it's sent.</summary>
-	private static string DescribePipedInput(PipedInputConfig pipedInput) =>
-		pipedInput.ConfirmBytes is null
-			? "piped input sent without asking (pipedInput.confirmKilobytes)"
+	/// <summary>
+	/// When piped input needs a yes before it's sent, and when it's refused.
+	/// </summary>
+	private static string DescribePipedInput(PipedInputConfig pipedInput)
+	{
+		string confirm = pipedInput.ConfirmBytes is null
+			? "piped input sent without asking"
 			: string.Create(
 				CultureInfo.CurrentCulture,
 				$"piped input over {pipedInput.ConfirmKilobytes:N0} KB asks first");
+		string max = pipedInput.MaxBytes is null
+			? "no maximum"
+			: string.Create(
+				CultureInfo.CurrentCulture,
+				$"over {pipedInput.MaxKilobytes:N0} KB refused");
+
+		return $"{confirm}, {max}";
+	}
 
 	private static List<(string Label, string Value)> UsageRows(
 		UsageReport usage,

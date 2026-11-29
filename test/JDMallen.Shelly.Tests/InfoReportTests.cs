@@ -310,14 +310,18 @@ public class InfoReportTests
 	}
 
 	[Fact]
-	public void PipedInput_ReportsTheConfirmLimit() => Assert.Contains(
-		"piped input over 64 KB asks first",
+	public void PipedInput_ReportsBothLimits() => Assert.Contains(
+		"piped input over 64 KB asks first, over 4,096 KB refused",
 		Build(new ShellyConfig()));
 
 	[Fact]
-	public void PipedInput_NoLimit_SaysItNeverAsks() => Assert.Contains(
-		"piped input sent without asking (pipedInput.confirmKilobytes)",
-		Build(new ShellyConfig { PipedInput = { ConfirmKilobytes = 0 } }));
+	public void PipedInput_NoLimits_SaysSo() => Assert.Contains(
+		"piped input sent without asking, no maximum",
+		Build(
+			new ShellyConfig
+			{
+				PipedInput = { ConfirmKilobytes = 0, MaxKilobytes = null },
+			}));
 
 	private const string USAGE_PATH = "/home/me/.local/share/shelly/usage.json";
 

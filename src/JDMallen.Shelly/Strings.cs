@@ -36,6 +36,19 @@ internal static class Strings
 			estimatedTokens,
 			limitKilobytes);
 
+	public static string PipedInputStillArriving(
+		int sizeKilobytes,
+		int estimatedTokens,
+		int limitKilobytes) =>
+		Format(
+			"PipedInputStillArrivingFormat",
+			sizeKilobytes,
+			estimatedTokens,
+			limitKilobytes);
+
+	public static string PipedInputTooLarge(int maxKilobytes) =>
+		Format("PipedInputTooLargeFormat", maxKilobytes);
+
 	public static string SendAnywayPrompt => Get(nameof(SendAnywayPrompt));
 
 	public static string PipedInputNotSent => Get(nameof(PipedInputNotSent));

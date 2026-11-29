@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>Вхідні дані з конвеєра мають {0:N0} КБ, приблизно {1:N0} токенів (оцінка), що більше за ліміт {2:N0} КБ.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>Вхідні дані з конвеєра ще надходять: поки {0:N0} КБ, приблизно {1:N0} токенів (оцінка), що більше за ліміт {2:N0} КБ.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>Вхідні дані з конвеєра перевищують максимум {0:N0} КБ (pipedInput.maxKilobytes), тому нічого не надіслано.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Усе одно надіслати?</value>
 	</data>

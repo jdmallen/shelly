@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>Indata från pipen är {0:N0} KB, ungefär {1:N0} token (uppskattat), mer än gränsen på {2:N0} KB.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>Indata från pipen kommer fortfarande: hittills {0:N0} KB, ungefär {1:N0} token (uppskattat), mer än gränsen på {2:N0} KB.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>Indata från pipen är större än maxgränsen på {0:N0} KB (pipedInput.maxKilobytes), så inget skickades.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Skicka ändå?</value>
 	</data>

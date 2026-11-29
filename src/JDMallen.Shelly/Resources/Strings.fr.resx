@@ -67,6 +67,12 @@
 	<data name="PipedInputLargeFormat" xml:space="preserve">
 		<value>L'entrée reçue par le pipe fait {0:N0} Ko, environ {1:N0} jetons (estimation), au-delà de la limite de {2:N0} Ko.</value>
 	</data>
+	<data name="PipedInputStillArrivingFormat" xml:space="preserve">
+		<value>L'entrée reçue par le pipe continue d'arriver : {0:N0} Ko pour l'instant, environ {1:N0} jetons (estimation), au-delà de la limite de {2:N0} Ko.</value>
+	</data>
+	<data name="PipedInputTooLargeFormat" xml:space="preserve">
+		<value>L'entrée reçue par le pipe dépasse le maximum de {0:N0} Ko (pipedInput.maxKilobytes), donc rien n'a été envoyé.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>L'envoyer quand même ?</value>
 	</data>

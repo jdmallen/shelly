@@ -566,6 +566,9 @@ internal sealed class PipedInputConfig
 {
 	internal const int DEFAULT_CONFIRM_KILOBYTES = 64;
 
+	// About 1M tokens, past any model's context.
+	internal const int DEFAULT_MAX_KILOBYTES = 4 * 1024;
+
 	/// <summary>
 	/// Past this many KB (UTF-8) someone has to confirm the cost before the
 	/// input is sent.
@@ -576,6 +579,17 @@ internal sealed class PipedInputConfig
 	/// <see cref="ConfirmKilobytes" /> in bytes; null when shelly never asks.
 	/// </summary>
 	internal long? ConfirmBytes => ToBytes(ConfirmKilobytes);
+
+	/// <summary>
+	/// Past this many KB (UTF-8) the input is refused, even after a yes, and
+	/// shelly stops reading it (<c>yes | shelly</c> would never end).
+	/// </summary>
+	public int? MaxKilobytes { get; set; } = DEFAULT_MAX_KILOBYTES;
+
+	/// <summary>
+	/// <see cref="MaxKilobytes" /> in bytes; null when there is no maximum.
+	/// </summary>
+	internal long? MaxBytes => ToBytes(MaxKilobytes);
 
 	private static long? ToBytes(int? kilobytes) =>
 		kilobytes > 0 ? kilobytes * 1024L : null;

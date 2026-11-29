@@ -198,7 +198,8 @@ Default contents:
     "maxTokens": 2048
   },
   "pipedInput": {
-    "confirmKilobytes": 64
+    "confirmKilobytes": 64,
+    "maxKilobytes": 4096
   },
   "showTokenUsage": true
 }
@@ -384,9 +385,13 @@ press Enter), configure, show `--info`, or exit (`0` or Esc). In the wizard,
 input is piped in, the menu is skipped and shelly reads the prompt directly, as
 before. Piped input is sent whole; past 64 KB shelly shows its size and an
 estimated token count and asks on the terminal before sending it (with no
-terminal to ask, as under cron, it sends nothing and exits 1). The limit is
-`pipedInput.confirmKilobytes` in `config.json`; `0`, `null` or a negative
-value sends input of any size without asking.
+terminal to ask, as under cron, it sends nothing and exits 1). If the input is
+still arriving after a moment (`tail -f app.log | shelly`), it asks with the
+size so far instead of waiting for the end. Past 4 MB (about a million
+tokens) shelly stops reading and sends nothing, even after a yes, so
+`yes | shelly` exits 1 right away. The limits are
+`pipedInput.confirmKilobytes` and `pipedInput.maxKilobytes` in
+`config.json`; `0`, `null` or a negative value removes that limit.
 
 Quotation marks around the prompt are optional — `shelly` joins all positional
 arguments into a single prompt. Use quotes only when the prompt contains

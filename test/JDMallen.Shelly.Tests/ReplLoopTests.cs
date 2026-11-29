@@ -23,7 +23,11 @@ public class ReplLoopTests
 		_clipboard,
 		editEnabled,
 		new ShellContext(Shell.FromNameOrPath("bash"), "os", "/pwd"),
-		pipedInput: pipedInput);
+		pipedInput: pipedInput)
+	{
+		// A quiet pipe counts as idle at once, so no test waits.
+		PipedInputIdleWait = TimeSpan.Zero,
+	};
 
 	[Fact]
 	public async Task Execute_ReturnsExecuteResultWithSuggestion()
@@ -327,6 +331,107 @@ public class ReplLoopTests
 		Assert.Equal(
 			[Strings.PipedInputLarge(2, 257, 1)],
 			_io.TerminalMessages);
+	}
+
+	[Fact]
+	public async Task PipedInput_Empty_QuitsWithoutSending()
+	{
+		PipeIn(string.Empty);
+
+		ReplResult result = await NewLoop()
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.Empty(_provider.SuggestionPrompts);
+	}
+
+	[Fact]
+	public async Task PipedInput_OverTheMax_RefusesAndStopsReading()
+	{
+		PipeIn(new string('a', 64 * 1024));
+
+		ReplResult result = await NewLoop(
+				pipedInput: new PipedInputConfig { MaxKilobytes = 1 })
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.Empty(_io.TerminalMessages);
+		Assert.Empty(_provider.SuggestionPrompts);
+		Assert.Contains(Strings.PipedInputTooLarge(1), _io.Errors.ToString());
+		Assert.True(_io.UnreadStdin > 0);
+	}
+
+	[Fact]
+	public async Task PipedInput_EndlessByDefault_RefusedAtFourMegabytes()
+	{
+		// yes | shelly: past the confirm limit the data keeps coming, so the
+		// read-ahead reaches the maximum before there's anything to ask.
+		PipeIn(new string('y', 5 * 1024 * 1024));
+
+		ReplResult result = await NewLoop()
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.Empty(_io.TerminalMessages);
+		Assert.Contains(
+			Strings.PipedInputTooLarge(PipedInputConfig.DEFAULT_MAX_KILOBYTES),
+			_io.Errors.ToString());
+		Assert.True(_io.UnreadStdin > 0);
+	}
+
+	[Fact]
+	public async Task PipedInput_StillArriving_AsksWithSizeSoFar_SendsAllOnYes()
+	{
+		// tail -f app.log | shelly: the pipe goes quiet without ending.
+		string start = PipeIn(new string('a', CONFIRM_BYTES * 2));
+		_io.StdinStaysOpen = true;
+		_io.StdinAfterAnswer = " and the rest";
+		_io.TerminalAnswer = true;
+		_provider.SuggestionResponses.Enqueue("ls");
+
+		ReplResult result = await NewLoop()
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.Equal(
+			[Strings.PipedInputStillArriving(128, 32768, 64)],
+			_io.TerminalMessages);
+		Assert.Equal([$"{start} and the rest"], _provider.SuggestionPrompts);
+	}
+
+	[Fact]
+	public async Task PipedInput_StillArriving_NoTerminal_SendsNothing()
+	{
+		PipeIn(new string('a', CONFIRM_BYTES + 1));
+		_io.StdinStaysOpen = true;
+		_io.TerminalAnswer = null;
+
+		ReplResult result = await NewLoop()
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.Empty(_provider.SuggestionPrompts);
+		string errors = _io.Errors.ToString();
+		Assert.Contains(Strings.PipedInputStillArriving(65, 16385, 64), errors);
+		Assert.Contains(Strings.NoTerminalToConfirm, errors);
+	}
+
+	[Fact]
+	public async Task PipedInput_StillArriving_YesThenPastTheMax_Refuses()
+	{
+		PipeIn(new string('a', CONFIRM_BYTES * 2));
+		_io.StdinStaysOpen = true;
+		_io.StdinAfterAnswer = new string('b', CONFIRM_BYTES * 4);
+		_io.TerminalAnswer = true;
+
+		ReplResult result = await NewLoop(
+				pipedInput: new PipedInputConfig { MaxKilobytes = 256 })
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.Single(_io.TerminalMessages);
+		Assert.Empty(_provider.SuggestionPrompts);
+		Assert.Contains(Strings.PipedInputTooLarge(256), _io.Errors.ToString());
 	}
 
 	[Fact]

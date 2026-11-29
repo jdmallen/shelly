@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace JDMallen.Shelly;
 
 internal sealed class ReplLoop
@@ -101,18 +99,25 @@ internal sealed class ReplLoop
 					_io.WriteErrorInline($"{Strings.WhatToDo} ");
 				}
 
-				// Piped input is read whole: a prompt may span several lines.
-				string? line = _io.IsInputRedirected
-					? _io.ReadToEnd()
-					: _io.ReadLine();
+				string? line;
+				if (_io.IsInputRedirected)
+				{
+					// Piped input is read whole: a prompt may span several
+					// lines. Null means refused or declined, already said.
+					line = await ReadPipedInputAsync(cancellationToken);
+					if (line is null)
+					{
+						return ReplResult.Failed();
+					}
+				}
+				else
+				{
+					line = _io.ReadLine();
+				}
+
 				if (string.IsNullOrWhiteSpace(line))
 				{
 					return ReplResult.Quit();
-				}
-
-				if (_io.IsInputRedirected && !ConfirmLargePipedInput(line))
-				{
-					return ReplResult.Failed();
 				}
 
 				prompt = line.Trim();
@@ -195,38 +200,97 @@ internal sealed class ReplLoop
 	}
 
 	/// <summary>
-	/// True when <paramref name="input" /> is within
-	/// <see cref="PipedInputConfig.ConfirmKilobytes" />, or someone at the
-	/// terminal agrees to send it anyway after seeing its size. With no
-	/// terminal to ask, nothing is sent.
+	/// How long piped input past the confirm limit may go quiet before shelly
+	/// asks with what it has so far (<c>tail -f app.log | shelly</c>).
 	/// </summary>
-	private bool ConfirmLargePipedInput(string input)
+	internal TimeSpan PipedInputIdleWait { get; init; } =
+		TimeSpan.FromMilliseconds(250);
+
+	/// <summary>
+	/// Reads piped input. Past <see cref="PipedInputConfig.ConfirmKilobytes" />
+	/// it reads on while data keeps coming, so the question can usually give
+	/// the full size, then asks on the terminal. Past
+	/// <see cref="PipedInputConfig.MaxKilobytes" /> it stops reading and
+	/// refuses. Null when nothing is to be sent; the reason is on stderr.
+	/// </summary>
+	private async Task<string?> ReadPipedInputAsync(
+		CancellationToken cancellationToken)
 	{
-		int bytes = Encoding.UTF8.GetByteCount(input);
-		if (_pipedInput.ConfirmBytes is not { } limit || bytes <= limit)
+		var reader = new PipedInputReader(_io);
+		long? confirmBytes = _pipedInput.ConfirmBytes;
+		long? maxBytes = _pipedInput.MaxBytes;
+
+		// The smaller limit first; null is no limit.
+		long? firstLimit = confirmBytes <= maxBytes || maxBytes is null
+			? confirmBytes
+			: maxBytes;
+		PipedInputReader.Stop stop =
+			await reader.ReadAsync(firstLimit, null, cancellationToken);
+		if (stop == PipedInputReader.Stop.End)
 		{
-			return true;
+			return reader.Text;
 		}
 
+		if (reader.Bytes > maxBytes)
+		{
+			return RefuseTooLarge();
+		}
+
+		stop = await reader.ReadAsync(
+			maxBytes,
+			PipedInputIdleWait,
+			cancellationToken);
+		if (stop == PipedInputReader.Stop.PastLimit)
+		{
+			return RefuseTooLarge();
+		}
+
+		// Only the confirm limit gets here: past the maximum was refused.
 		// About 4 characters per token for English text: a rough guide to
 		// the cost, not a count.
-		string warning = Strings.PipedInputLarge(
-			(bytes + 1023) / 1024,
-			(input.Length + 3) / 4,
-			(int)(limit / 1024));
+		int sizeKilobytes = (int)((reader.Bytes + 1023) / 1024);
+		int estimatedTokens = (reader.Length + 3) / 4;
+		int limitKilobytes = (int)(confirmBytes!.Value / 1024);
+		string warning = stop == PipedInputReader.Stop.End
+			? Strings.PipedInputLarge(
+				sizeKilobytes,
+				estimatedTokens,
+				limitKilobytes)
+			: Strings.PipedInputStillArriving(
+				sizeKilobytes,
+				estimatedTokens,
+				limitKilobytes);
 		switch (_io.ConfirmOnTerminal(warning, Strings.SendAnywayPrompt))
 		{
 			case true:
-				return true;
+				break;
 			case false:
 				_io.WriteError(Strings.PipedInputNotSent);
 
-				return false;
+				return null;
 			default:
 				_io.WriteError(warning);
 				_io.WriteError(Strings.NoTerminalToConfirm);
 
-				return false;
+				return null;
+		}
+
+		// Still arriving: read the rest without asking again.
+		if (stop == PipedInputReader.Stop.Idle
+			&& await reader.ReadAsync(maxBytes, null, cancellationToken)
+			== PipedInputReader.Stop.PastLimit)
+		{
+			return RefuseTooLarge();
+		}
+
+		return reader.Text;
+
+		string? RefuseTooLarge()
+		{
+			_io.WriteError(
+				Strings.PipedInputTooLarge(_pipedInput.MaxKilobytes!.Value));
+
+			return null;
 		}
 	}
 

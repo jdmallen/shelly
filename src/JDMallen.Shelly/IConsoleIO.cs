@@ -40,8 +40,11 @@ internal interface IConsoleIO
 
 	string? ReadLine();
 
-	/// <summary>Reads the rest of stdin, e.g. a whole piped prompt.</summary>
-	string ReadToEnd();
+	/// <summary>
+	/// Reads the next chunk of stdin into <paramref name="buffer" />, e.g. part
+	/// of a piped prompt; 0 at the end of the input.
+	/// </summary>
+	Task<int> ReadInputAsync(Memory<char> buffer);
 
 	/// <summary>
 	/// Shows <paramref name="message" /> and asks <paramref name="question" />
@@ -98,7 +101,11 @@ internal sealed class SystemConsoleIO : IConsoleIO
 
 	public string? ReadLine() => Console.ReadLine();
 
-	public string ReadToEnd() => Console.In.ReadToEnd();
+	// Console.In reads synchronously even through ReadAsync, so read on the
+	// thread pool: the caller can stop waiting on a quiet pipe (tail -f)
+	// and pick up the same read later.
+	public Task<int> ReadInputAsync(Memory<char> buffer) =>
+		Task.Run(() => Console.In.Read(buffer.Span));
 
 	public bool? ConfirmOnTerminal(string message, string question)
 	{

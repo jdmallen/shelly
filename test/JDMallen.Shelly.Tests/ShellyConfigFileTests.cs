@@ -203,6 +203,7 @@ public sealed class ShellyConfigFileTests : IDisposable
 
 		Assert.Null(parseError);
 		Assert.Equal(64 * 1024, loaded.PipedInput.ConfirmBytes);
+		Assert.Equal(4 * 1024 * 1024, loaded.PipedInput.MaxBytes);
 	}
 
 	[Theory]
@@ -213,7 +214,11 @@ public sealed class ShellyConfigFileTests : IDisposable
 	{
 		File.WriteAllText(
 			ConfigPath,
-			$$$"""{"pipedInput":{"confirmKilobytes":{{{value}}}}}""");
+			$$$"""
+				{"pipedInput": {
+					"confirmKilobytes": {{{value}}},
+					"maxKilobytes": {{{value}}}}}
+				""");
 
 		ShellyConfig loaded = ShellyConfig.Load(
 			ConfigPath,
@@ -221,5 +226,6 @@ public sealed class ShellyConfigFileTests : IDisposable
 
 		Assert.Null(parseError);
 		Assert.Null(loaded.PipedInput.ConfirmBytes);
+		Assert.Null(loaded.PipedInput.MaxBytes);
 	}
 }
