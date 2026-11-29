@@ -19,40 +19,22 @@ internal sealed class SystemCommandRunner : ICommandRunner
 {
 	public async Task<int?> RunAsync(string command, Shell shell)
 	{
-		var startInfo = new ProcessStartInfo
-		{
-			FileName = shell.Executable,
-			UseShellExecute = false,
-		};
-		foreach (string flag in shell.CommandFlags)
-		{
-			startInfo.ArgumentList.Add(flag);
-		}
-
-		startInfo.ArgumentList.Add(command);
-
-		Process? process;
 		try
 		{
-			process = Process.Start(startInfo);
+			// No cancellation token: cancelling RunAsync kills the child, and
+			// Ctrl+C belongs to the command (SessionRunner keeps shelly alive).
+			ProcessExitStatus status = await Process.RunAsync(
+				new ProcessStartInfo(
+					shell.Executable,
+					[.. shell.CommandFlags, command]));
+
+			// A child killed by a signal reports 128 + N, e.g. 130 for SIGINT.
+			return status.ExitCode;
 		}
 		catch (Win32Exception)
 		{
 			// The shell isn't on PATH, e.g. a mistyped SHELLY_SHELL.
 			return null;
-		}
-
-		if (process is null)
-		{
-			return null;
-		}
-
-		using (process)
-		{
-			await process.WaitForExitAsync();
-
-			// A child killed by a signal reports 128 + N, e.g. 130 for SIGINT.
-			return process.ExitCode;
 		}
 	}
 }
