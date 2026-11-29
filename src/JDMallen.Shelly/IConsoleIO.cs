@@ -151,7 +151,7 @@ internal sealed class SystemConsoleIO : IConsoleIO
 					if (secret.Length > 0)
 					{
 						secret.Length--;
-						Console.Write(@" ");
+						Console.Write("\b \b");
 					}
 
 					break;

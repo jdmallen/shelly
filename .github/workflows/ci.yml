@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # A raw control byte in source shows as a space (or nothing) in diffs
+      # and editors, so what reviewers see isn't what runs.
+      - name: No raw control characters in C# source
+        run: "! grep -rnP '[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]' --include='*.cs' src test"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.x'
