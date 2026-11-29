@@ -2,6 +2,12 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 
+// Every P/Invoke in shelly is here. Windows looks their DLLs up in System32
+// only, never the current directory or PATH (CA5392). kernel32 and ntdll are
+// KnownDLLs and can't be planted anyway; this states the intent. The macOS
+// libproc import is an absolute path, which this doesn't change.
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+
 namespace JDMallen.Shelly;
 
 /// <param name="ParentId">The parent's process id; 0 when it has none.</param>
