@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 
+using InfoRow = (string Label, string Value);
+
 namespace JDMallen.Shelly;
 
 /// <summary>
@@ -22,7 +24,7 @@ internal static class InfoReport
 		Func<string, string?> getEnvironmentVariable,
 		UsageReport? usage = null)
 	{
-		var rows = new List<(string Label, string Value)>
+		var rows = new List<InfoRow>
 		{
 			("config", configPath),
 			("provider", config.Provider),
@@ -134,7 +136,7 @@ internal static class InfoReport
 	/// tenant, scope and az's location; no token is fetched or shown.
 	/// </summary>
 	private static void AddAzureAuthRows(
-		List<(string Label, string Value)> rows,
+		List<InfoRow> rows,
 		AzureConfig azure,
 		Func<string, string?> getEnvironmentVariable,
 		string authenticationRecordPath)
@@ -172,7 +174,7 @@ internal static class InfoReport
 	/// fetched or shown.
 	/// </summary>
 	private static void AddAzureCliRows(
-		List<(string Label, string Value)> rows,
+		List<InfoRow> rows,
 		AzureConfig azure,
 		Func<string, string?> getEnvironmentVariable)
 	{
@@ -197,7 +199,7 @@ internal static class InfoReport
 	/// or shown.
 	/// </summary>
 	private static void AddAzureIdentityRows(
-		List<(string Label, string Value)> rows,
+		List<InfoRow> rows,
 		AzureConfig azure,
 		string authenticationRecordPath)
 	{
@@ -229,7 +231,7 @@ internal static class InfoReport
 
 	private static void AppendRows(
 		StringBuilder report,
-		List<(string Label, string Value)> rows)
+		List<InfoRow> rows)
 	{
 		int labelWidth = rows.Max(row => row.Label.Length) + 1;
 		foreach ((string label, string value) in rows)
@@ -259,11 +261,11 @@ internal static class InfoReport
 		return $"{confirm}, {max}";
 	}
 
-	private static List<(string Label, string Value)> UsageRows(
+	private static List<InfoRow> UsageRows(
 		UsageReport usage,
 		bool showTokenUsage)
 	{
-		var rows = new List<(string Label, string Value)>
+		var rows = new List<InfoRow>
 		{
 			("usage log", usage.Path),
 			("footer",
