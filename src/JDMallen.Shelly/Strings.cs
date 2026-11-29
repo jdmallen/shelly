@@ -326,10 +326,8 @@ internal static class Strings
 			?? throw new InvalidOperationException(
 				$"Missing string resource '{resourceKey}'.");
 
-	private static string Format(string resourceKey, params object[] arguments)
-		=>
-			string.Format(
-				CultureInfo.CurrentCulture,
-				Get(resourceKey),
-				arguments);
+	private static string Format(
+		string resourceKey,
+		params ReadOnlySpan<object?> arguments) =>
+		string.Format(CultureInfo.CurrentCulture, Get(resourceKey), arguments);
 }
