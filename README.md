@@ -387,7 +387,9 @@ before. Piped input is sent whole; past 64 KB shelly shows its size and an
 estimated token count and asks on the terminal before sending it (with no
 terminal to ask, as under cron, it sends nothing and exits 1). If the input is
 still arriving after a moment (`tail -f app.log | shelly`), it asks with the
-size so far instead of waiting for the end. Past 4 MB (about a million
+size so far instead of waiting for the end, and a yes sends what has arrived
+within about another second. A slow pipe that pauses can be cut short that
+way; to send all of it, save it to a file first (`shelly < big.log`). Past 4 MB (about a million
 tokens) shelly stops reading and sends nothing, even after a yes, so
 `yes | shelly` exits 1 right away. The limits are
 `pipedInput.confirmKilobytes` and `pipedInput.maxKilobytes` in

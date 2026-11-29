@@ -25,8 +25,10 @@ public class ReplLoopTests
 		new ShellContext(Shell.FromNameOrPath("bash"), "os", "/pwd"),
 		pipedInput: pipedInput)
 	{
-		// A quiet pipe counts as idle at once, so no test waits.
+		// A quiet pipe counts as idle at once, so no test waits; the
+		// read-ahead time is tested on its own.
 		PipedInputIdleWait = TimeSpan.Zero,
+		PipedInputReadAheadTime = Timeout.InfiniteTimeSpan,
 	};
 
 	[Fact]
@@ -397,6 +399,53 @@ public class ReplLoopTests
 			[Strings.PipedInputStillArriving(128, 32768, 64)],
 			_io.TerminalMessages);
 		Assert.Equal([$"{start} and the rest"], _provider.SuggestionPrompts);
+	}
+
+	[Fact]
+	public async Task PipedInput_YesOnANeverEndingPipe_SendsWhatArrived()
+	{
+		string start = PipeIn(new string('a', CONFIRM_BYTES * 2));
+		_io.StdinStaysOpen = true;
+		_io.StdinAfterAnswer = " and a little more";
+		_io.StdinStaysOpenAfterAnswer = true;
+		_io.TerminalAnswer = true;
+		_provider.SuggestionResponses.Enqueue("ls");
+
+		ReplResult result = await NewLoop()
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Quit, result.Action);
+		Assert.Equal(
+			[$"{start} and a little more"],
+			_provider.SuggestionPrompts);
+	}
+
+	[Fact]
+	public async Task PipedInput_BusyNeverEndingPipe_AsksOnceTheTimeRunsOut()
+	{
+		// tail -f on a busy log never goes quiet: the read-ahead time, not the
+		// idle wait, brings the question.
+		PipeIn(string.Empty);
+		_io.StdinEndless = 'y';
+		_io.TerminalAnswer = false;
+		ReplLoop loop = new(
+			_provider,
+			_io,
+			_clipboard,
+			false,
+			new ShellContext(Shell.FromNameOrPath("bash"), "os", "/pwd"),
+			pipedInput: new PipedInputConfig { MaxKilobytes = null })
+		{
+			PipedInputIdleWait = Timeout.InfiniteTimeSpan,
+			PipedInputReadAheadTime = TimeSpan.FromMilliseconds(50),
+		};
+
+		ReplResult result =
+			await loop.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(ReplAction.Failed, result.Action);
+		Assert.Single(_io.TerminalMessages);
+		Assert.Empty(_provider.SuggestionPrompts);
 	}
 
 	[Fact]

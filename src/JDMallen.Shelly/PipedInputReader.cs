@@ -18,7 +18,9 @@ internal sealed class PipedInputReader(IConsoleIO io)
 		/// <summary>More than the byte limit has been read.</summary>
 		PastLimit,
 
-		/// <summary>No data arrived within the idle wait; still open.</summary>
+		/// <summary>
+		/// The input is still open, but went quiet or the time ran out.
+		/// </summary>
 		Idle,
 	}
 
@@ -43,11 +45,42 @@ internal sealed class PipedInputReader(IConsoleIO io)
 	public long Bytes { get; private set; }
 
 	/// <summary>
-	/// Reads until the input ends, more than <paramref name="limitBytes" />
-	/// have been read (null: no limit), or, given an
-	/// <paramref name="idleWait" />, no data arrives for that long.
+	/// Reads until the input ends or more than <paramref name="limitBytes" />
+	/// have been read (null: no limit).
 	/// </summary>
-	public async Task<Stop> ReadAsync(
+	public Task<Stop> ReadAsync(
+		long? limitBytes,
+		CancellationToken cancellationToken) =>
+		ReadUntilAsync(limitBytes, null, cancellationToken);
+
+	/// <summary>
+	/// As <see cref="ReadAsync" />, but also stops (<see cref="Stop.Idle" />)
+	/// once no data has arrived for <paramref name="idleWait" />, or
+	/// <paramref name="totalWait" /> has passed: a pipe that never ends
+	/// (<c>tail -f</c> on a busy log) may never go quiet either.
+	/// </summary>
+	public async Task<Stop> ReadBrieflyAsync(
+		long? limitBytes,
+		TimeSpan idleWait,
+		TimeSpan totalWait,
+		CancellationToken cancellationToken)
+	{
+		using var timeUp =
+			CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		timeUp.CancelAfter(totalWait);
+		try
+		{
+			return await ReadUntilAsync(limitBytes, idleWait, timeUp.Token);
+		}
+		catch (OperationCanceledException)
+			when (!cancellationToken.IsCancellationRequested)
+		{
+			// The read in flight stays pending for the next call.
+			return Stop.Idle;
+		}
+	}
+
+	private async Task<Stop> ReadUntilAsync(
 		long? limitBytes,
 		TimeSpan? idleWait,
 		CancellationToken cancellationToken)

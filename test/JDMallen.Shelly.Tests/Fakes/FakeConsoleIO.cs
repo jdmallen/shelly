@@ -19,13 +19,24 @@ internal sealed class FakeConsoleIO : IConsoleIO
 	/// <summary>
 	/// True: after <see cref="StdinRemainder" /> the pipe stays open and quiet
 	/// (<c>tail -f</c>) until <see cref="ConfirmOnTerminal" /> is answered,
-	/// then <see cref="StdinAfterAnswer" /> arrives and the input ends.
+	/// then <see cref="StdinAfterAnswer" /> arrives and the input ends, or
+	/// with <see cref="StdinStaysOpenAfterAnswer" />, goes quiet for good.
 	/// </summary>
 	public bool StdinStaysOpen { get; set; }
 
 	public string StdinAfterAnswer { get; set; } = string.Empty;
 
+	public bool StdinStaysOpenAfterAnswer { get; set; }
+
+	/// <summary>
+	/// Set: stdin never ends, a little of this character at a time with a
+	/// short pause before each (<c>tail -f</c> on a busy log).
+	/// </summary>
+	public char? StdinEndless { get; set; }
+
 	private TaskCompletionSource? _stdinQuietUntilAnswer;
+
+	private bool _stdinAnswered;
 
 	public Queue<string?> ReadLines { get; } = new();
 
@@ -52,11 +63,27 @@ internal sealed class FakeConsoleIO : IConsoleIO
 
 	public async Task<int> ReadInputAsync(Memory<char> buffer)
 	{
+		if (StdinEndless is { } endless)
+		{
+			await Task.Delay(1);
+			int chunk = Math.Min(buffer.Length, 1024);
+			buffer.Span[..chunk].Fill(endless);
+
+			return chunk;
+		}
+
 		if (StdinRemainder.Length == 0 && StdinStaysOpen)
 		{
+			if (_stdinAnswered)
+			{
+				// Quiet for good.
+				await new TaskCompletionSource().Task;
+			}
+
 			_stdinQuietUntilAnswer ??= new TaskCompletionSource();
 			await _stdinQuietUntilAnswer.Task;
-			StdinStaysOpen = false;
+			_stdinAnswered = true;
+			StdinStaysOpen = StdinStaysOpenAfterAnswer;
 			StdinRemainder = StdinAfterAnswer;
 		}
 

@@ -21,8 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its size was checked. shelly now reads up to the limit, and past the
   maximum it stops and exits 1.
 - **`tail -f app.log | shelly` waited forever**: input still arriving past
-  the confirm limit is now asked about with the size so far, and the rest is
-  read after a yes.
+  the confirm limit is now asked about with the size so far, after a pause
+  or about a second at most. A yes sends what has arrived within about
+  another second; the pipe isn't waited on to end.
 
 ## [1.9.0]
 

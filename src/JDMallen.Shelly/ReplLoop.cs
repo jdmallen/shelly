@@ -207,9 +207,17 @@ internal sealed class ReplLoop
 		TimeSpan.FromMilliseconds(250);
 
 	/// <summary>
+	/// The longest shelly reads ahead in one go past the confirm limit: a busy
+	/// pipe that never ends may never go quiet either.
+	/// </summary>
+	internal TimeSpan PipedInputReadAheadTime { get; init; } =
+		TimeSpan.FromSeconds(1);
+
+	/// <summary>
 	/// Reads piped input. Past <see cref="PipedInputConfig.ConfirmKilobytes" />
-	/// it reads on while data keeps coming, so the question can usually give
-	/// the full size, then asks on the terminal. Past
+	/// it reads on briefly, so the question can usually give the full size,
+	/// then asks on the terminal. After a yes, input still arriving gets one
+	/// more brief read and what has arrived is sent. Past
 	/// <see cref="PipedInputConfig.MaxKilobytes" /> it stops reading and
 	/// refuses. Null when nothing is to be sent; the reason is on stderr.
 	/// </summary>
@@ -225,7 +233,7 @@ internal sealed class ReplLoop
 			? confirmBytes
 			: maxBytes;
 		PipedInputReader.Stop stop =
-			await reader.ReadAsync(firstLimit, null, cancellationToken);
+			await reader.ReadAsync(firstLimit, cancellationToken);
 		if (stop == PipedInputReader.Stop.End)
 		{
 			return reader.Text;
@@ -236,9 +244,10 @@ internal sealed class ReplLoop
 			return RefuseTooLarge();
 		}
 
-		stop = await reader.ReadAsync(
+		stop = await reader.ReadBrieflyAsync(
 			maxBytes,
 			PipedInputIdleWait,
+			PipedInputReadAheadTime,
 			cancellationToken);
 		if (stop == PipedInputReader.Stop.PastLimit)
 		{
@@ -275,9 +284,14 @@ internal sealed class ReplLoop
 				return null;
 		}
 
-		// Still arriving: read the rest without asking again.
+		// Still arriving: take what came in meanwhile, the same brief way,
+		// then send it without asking again (tail -f never ends).
 		if (stop == PipedInputReader.Stop.Idle
-			&& await reader.ReadAsync(maxBytes, null, cancellationToken)
+			&& await reader.ReadBrieflyAsync(
+				maxBytes,
+				PipedInputIdleWait,
+				PipedInputReadAheadTime,
+				cancellationToken)
 			== PipedInputReader.Stop.PastLimit)
 		{
 			return RefuseTooLarge();
