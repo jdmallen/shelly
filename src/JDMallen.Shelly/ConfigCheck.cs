@@ -17,11 +17,15 @@ internal static class ConfigCheck
 	/// The parser's message when <c>config.json</c> couldn't be read, else null.
 	/// </param>
 	/// <param name="getEnv">A function to retrieve environment variables.</param>
+	/// <param name="azureIdentitySupported">
+	/// False stands in for a build without azureIdentity (tests).
+	/// </param>
 	/// <returns>Names to fix, in prompt order; empty when ready.</returns>
 	public static IReadOnlyList<string> FindMissing(
 		ShellyConfig config,
 		string? parseError,
-		Func<string, string?> getEnv)
+		Func<string, string?> getEnv,
+		bool azureIdentitySupported = true)
 	{
 		var missing = new List<string>();
 		if (parseError is not null)
@@ -74,7 +78,11 @@ internal static class ConfigCheck
 					missing,
 					azure.TimeoutSeconds <= 0,
 					"azure.timeoutSeconds");
-				AddAzureAuth(missing, azure, getEnv);
+				AddAzureAuth(
+					missing,
+					azure,
+					getEnv,
+					Features.AzureIdentity && azureIdentitySupported);
 
 				break;
 			default:
@@ -96,12 +104,14 @@ internal static class ConfigCheck
 	private static void AddAzureAuth(
 		List<string> missing,
 		AzureConfig azure,
-		Func<string, string?> getEnv)
+		Func<string, string?> getEnv,
+		bool azureIdentitySupported)
 	{
 		AzureAuthKind? auth = azure.AuthKind;
 		switch (auth)
 		{
 			case null:
+			case AzureAuthKind.AzureIdentity when !azureIdentitySupported:
 				missing.Add("azure.auth");
 
 				return;

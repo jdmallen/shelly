@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>ไม่รู้จัก azure.auth '{0}' ใน {1} ต้องเป็น 'apiKey', 'azureCli' หรือ 'azureIdentity'</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' ใน {0} ไม่ได้รวมอยู่ใน shelly รุ่นนี้ ใช้ 'apiKey' หรือ 'azureCli' หรือใช้รุ่นที่เผยแพร่</value>
+	</data>
 </root>

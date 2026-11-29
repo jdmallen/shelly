@@ -49,13 +49,18 @@ internal sealed class ConfigWizard
 	private readonly Shell _shell;
 	private readonly string _configPath;
 	private readonly Func<DateTime> _utcNow;
+	private readonly bool _azureIdentitySupported;
 
+	/// <param name="azureIdentitySupported">
+	/// False stands in for a build without azureIdentity (tests).
+	/// </param>
 	internal ConfigWizard(
 		IConsoleIO io,
 		IUserEnvironment environment,
 		Shell shell,
 		string configPath,
-		Func<DateTime> utcNow)
+		Func<DateTime> utcNow,
+		bool azureIdentitySupported = true)
 	{
 		_io = io;
 		_prompts = new ConsolePrompts(io);
@@ -63,6 +68,8 @@ internal sealed class ConfigWizard
 		_shell = shell;
 		_configPath = configPath;
 		_utcNow = utcNow;
+		_azureIdentitySupported =
+			Features.AzureIdentity && azureIdentitySupported;
 	}
 
 	public ConfigWizard(IConsoleIO io)
@@ -222,13 +229,19 @@ internal sealed class ConfigWizard
 
 		_io.WriteLine();
 		_io.WriteLine(Strings.AzureAuthHeader);
+		string[] labels =
+		[
+			Strings.AzureAuthApiKey(ChatProvider.AZURE_API_KEY_ENV_VAR),
+			Strings.AzureAuthAzureCli,
+			Strings.AzureAuthAzureIdentity,
+		];
+
+		// A build without Azure.Identity offers the first two only; a config
+		// set to azureIdentity then counts as unrecognized.
+		int offered = _azureIdentitySupported ? labels.Length : 2;
 		azure.Auth = ChooseEntryName(
-				[
-					Strings.AzureAuthApiKey(ChatProvider.AZURE_API_KEY_ENV_VAR),
-					Strings.AzureAuthAzureCli,
-					Strings.AzureAuthAzureIdentity,
-				],
-				AzureConfig.AuthMethods,
+				labels[..offered],
+				AzureConfig.AuthMethods[..offered],
 				azure.AuthKind)
 			?? azure.Auth;
 

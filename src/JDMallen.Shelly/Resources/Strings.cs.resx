@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>Neznámé azure.auth '{0}' v {1}. Očekáváno 'apiKey', 'azureCli' nebo 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' v {0} toto sestavení shelly neobsahuje. Použij 'apiKey' nebo 'azureCli', případně oficiální vydání.</value>
+	</data>
 </root>

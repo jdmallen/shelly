@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>Неизвестное значение azure.auth '{0}' в {1}. Ожидается 'apiKey', 'azureCli' или 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' в {0} не входит в эту сборку shelly. Используй 'apiKey' или 'azureCli' либо официальный выпуск.</value>
+	</data>
 </root>

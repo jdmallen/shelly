@@ -31,13 +31,15 @@ public sealed class ConfigWizardTests : IDisposable
 	private ConfigWizardOutcome Run(
 		FakeUserEnvironment? environment = null,
 		string shell = "zsh",
-		bool fromMainMenu = false) =>
+		bool fromMainMenu = false,
+		bool azureIdentitySupported = true) =>
 		new ConfigWizard(
 				_io,
 				environment ?? new FakeUserEnvironment(),
 				Shell.FromNameOrPath(shell),
 				ConfigPath,
-				() => FixedUtcNow)
+				() => FixedUtcNow,
+				azureIdentitySupported)
 			.Run(fromMainMenu);
 
 	private ShellyConfig Saved()
@@ -501,6 +503,35 @@ public sealed class ConfigWizardTests : IDisposable
 		AzureConfig saved = Saved().Azure;
 		Assert.Equal(AzureConfig.AZURE_IDENTITY_AUTH, saved.Auth);
 		Assert.Equal(expected, saved.Credential);
+	}
+
+	[Fact]
+	public void Azure_NotInThisBuild_OffersTwoMethods_EscLeavesAzureIdentity()
+	{
+		new ShellyConfig
+		{
+			Provider = "azure",
+			Azure = new AzureConfig
+			{
+				Endpoint = "https://example.openai.azure.com",
+				Deployment = "gpt-6-luna",
+				Auth = AzureConfig.AZURE_IDENTITY_AUTH,
+			},
+		}.Save(ConfigPath);
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // provider: current (azure)
+		_io.ReadLines.Enqueue("");              // azure.endpoint
+		_io.ReadLines.Enqueue("");              // azure.deployment
+		_io.ReadLines.Enqueue("");              // azure.reasoningModel
+		_io.ReadLines.Enqueue("");              // azure.maxTokens
+		_io.ReadLines.Enqueue("");              // azure.timeoutSeconds
+		_io.ReadKeys.Enqueue(ConsoleKey.Escape); // auth
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // save
+
+		Run(azureIdentitySupported: false);
+
+		Assert.Equal(AzureConfig.API_KEY_AUTH, Saved().Azure.Auth);
+		Assert.Contains(Strings.AzureAuthAzureCli, Output);
+		Assert.DoesNotContain(Strings.AzureAuthAzureIdentity, Output);
 	}
 
 	[Fact]

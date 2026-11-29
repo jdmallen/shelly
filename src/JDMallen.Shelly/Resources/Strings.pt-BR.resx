@@ -353,4 +353,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>azure.auth desconhecido '{0}' em {1}. Esperado 'apiKey', 'azureCli' ou 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' em {0} não faz parte desta compilação do shelly. Use 'apiKey' ou 'azureCli', ou uma versão publicada.</value>
+	</data>
 </root>

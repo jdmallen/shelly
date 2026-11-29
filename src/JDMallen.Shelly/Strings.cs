@@ -191,6 +191,9 @@ internal static class Strings
 	public static string UnknownAzureAuth(string auth, string configPath) =>
 		Format("UnknownAzureAuthFormat", auth, configPath);
 
+	public static string AzureIdentityNotInBuild(string configPath) =>
+		Format("AzureIdentityNotInBuildFormat", configPath);
+
 	public static string EnterApiKey => Get(nameof(EnterApiKey));
 
 	public static string Skipped => Get(nameof(Skipped));

@@ -353,4 +353,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>Unbekanntes azure.auth '{0}' in {1}. Erwartet: 'apiKey', 'azureCli' oder 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' in {0} ist in diesem Build von shelly nicht enthalten. Verwende 'apiKey' oder 'azureCli' oder ein offizielles Release.</value>
+	</data>
 </root>

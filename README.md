@@ -85,6 +85,12 @@ JIT and no .NET runtime to install. To build one like the released ones:
 dotnet publish src/JDMallen.Shelly -c Release -r <rid> -o ./out
 ```
 
+To leave out the `azureIdentity` sign-in, add `-p:ShellyAzureIdentity=false`.
+Azure.Identity and MSAL are about 6.5 MB, so on linux-x64 the binary is
+8.1 MB instead of 14.6 MB. `apiKey` and `azureCli` still work; a config set to
+`azureIdentity` gets an error saying it isn't in the build. Release binaries
+include it.
+
 Native AOT links with the platform's own toolchain and cannot cross-compile
 between operating systems, so build each OS on that OS:
 
@@ -289,7 +295,8 @@ Set `azure.auth` to `"azureIdentity"` (or pick "browser sign-in" in
 `shelly --config`) to sign in through your browser instead, with no `az`
 needed. The first request of the first run opens the sign-in page; after that
 shelly remembers the sign-in and gets tokens silently. The role in step 3
-above still applies.
+above still applies. Release binaries include this sign-in; a build from
+source with `-p:ShellyAzureIdentity=false` leaves it out.
 
 ```json
 "azure": {
@@ -389,9 +396,9 @@ terminal to ask, as under cron, it sends nothing and exits 1). If the input is
 still arriving after a moment (`tail -f app.log | shelly`), it asks with the
 size so far instead of waiting for the end, and a yes sends what has arrived
 within about another second. A slow pipe that pauses can be cut short that
-way; to send all of it, save it to a file first (`shelly < big.log`). Past 4 MB (about a million
-tokens) shelly stops reading and sends nothing, even after a yes, so
-`yes | shelly` exits 1 right away. The limits are
+way; to send all of it, save it to a file first (`shelly < big.log`). Past
+4 MB (about a million tokens) shelly stops reading and sends nothing, even
+after a yes, so `yes | shelly` exits 1 right away. The limits are
 `pipedInput.confirmKilobytes` and `pipedInput.maxKilobytes` in
 `config.json`; `0`, `null` or a negative value removes that limit.
 

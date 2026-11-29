@@ -12,9 +12,13 @@ namespace JDMallen.Shelly;
 /// Reads API keys and deprecated settings.
 /// </param>
 /// <param name="writeError">Receives each error or warning line.</param>
+/// <param name="azureIdentitySupported">
+/// False stands in for a build without azureIdentity (tests).
+/// </param>
 internal sealed class ProviderFactory(
 	Func<string, string?> getEnvironmentVariable,
-	Action<string> writeError)
+	Action<string> writeError,
+	bool azureIdentitySupported = true)
 {
 	// Hosted providers answer in seconds; a self-hosted model may need minutes,
 	// so its timeout comes from config instead. Also azure.timeoutSeconds'
@@ -200,6 +204,11 @@ internal sealed class ProviderFactory(
 						new CachingBearerTokenProvider(
 							new AzureCliTokenProvider(
 								cfg.TokenProviderOptions())));
+
+			case AzureAuthKind.AzureIdentity
+				when !(Features.AzureIdentity && azureIdentitySupported):
+				return Fail<AzureOpenAIClientOptions>(
+					Strings.AzureIdentityNotInBuild(_configPath));
 
 			case AzureAuthKind.AzureIdentity:
 				AzureCredentialOptions? credentialOptions =

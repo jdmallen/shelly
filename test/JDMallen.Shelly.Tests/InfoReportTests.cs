@@ -10,13 +10,16 @@ public class InfoReportTests
 
 	private readonly Dictionary<string, string> _environment = new();
 
-	private string Build(ShellyConfig config) =>
+	private string Build(
+		ShellyConfig config,
+		bool azureIdentitySupported = true) =>
 		InfoReport.Build(
 			"shelly 9.9.9",
 			"/home/me/.config/shelly/config.json",
 			config,
 			Shell.FromNameOrPath("/usr/bin/zsh"),
-			name => _environment.GetValueOrDefault(name));
+			name => _environment.GetValueOrDefault(name),
+			azureIdentitySupported: azureIdentitySupported);
 
 	[Fact]
 	public void Azure_ReportsEndpointDeploymentAndKeyPresence()
@@ -307,6 +310,23 @@ public class InfoReportTests
 
 		Assert.Contains("provider: gemini", report);
 		Assert.Contains("error:    unknown provider", report);
+	}
+
+	[Fact]
+	public void Azure_AzureIdentity_NotInThisBuild_SaysSo()
+	{
+		string report = Build(
+			new ShellyConfig
+			{
+				Provider = "azure",
+				Azure = { Auth = AzureConfig.AZURE_IDENTITY_AUTH },
+			},
+			azureIdentitySupported: false);
+
+		Assert.Contains(
+			"auth:       azureIdentity (not in this build)",
+			report);
+		Assert.DoesNotContain("credential:", report);
 	}
 
 	[Fact]

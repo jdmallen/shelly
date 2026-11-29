@@ -25,11 +25,15 @@ public class ProviderSelectionTests
 	/// collected, so the failure message is assertable.
 	/// </summary>
 	private static (IChatProvider? Provider, string Error) Create(
-		ShellyConfig config)
+		ShellyConfig config,
+		bool azureIdentitySupported = true)
 	{
 		var errors = new List<string>();
 		IChatProvider? provider =
-			new ProviderFactory(Environment.GetEnvironmentVariable, errors.Add)
+			new ProviderFactory(
+					Environment.GetEnvironmentVariable,
+					errors.Add,
+					azureIdentitySupported)
 				.Create(config);
 
 		return (provider, string.Join(Environment.NewLine, errors));
@@ -283,6 +287,19 @@ public class ProviderSelectionTests
 
 		Assert.NotNull(provider);
 		Assert.Empty(error);
+	}
+
+	[Fact]
+	public void CreateProvider_AzureIdentity_NotInThisBuild_FailsSayingSo()
+	{
+		(IChatProvider? provider, string error) = Create(
+			AzureConfigWithAuth(AzureConfig.AZURE_IDENTITY_AUTH),
+			azureIdentitySupported: false);
+
+		Assert.Null(provider);
+		Assert.Contains(
+			Strings.AzureIdentityNotInBuild(ShellyConfig.ConfigPath()),
+			error);
 	}
 
 	[Fact]

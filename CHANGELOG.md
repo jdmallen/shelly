@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a negative value sends any size without asking. Shown by `--info`.
 - **`pipedInput.maxKilobytes`**: piped input past this size is refused
   without being read further, default 4096 (4 MB, about a million tokens).
+- **`-p:ShellyAzureIdentity=false`**: a build option that leaves out the
+  `azureIdentity` sign-in (Azure.Identity and MSAL), for an 8.1 MB binary
+  instead of 14.6 MB on linux-x64. Release binaries still include it.
 
 ### Fixed
 

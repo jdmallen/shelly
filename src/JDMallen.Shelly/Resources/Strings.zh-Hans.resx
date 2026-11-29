@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>{1} 中的 azure.auth '{0}' 未知。应为 'apiKey'、'azureCli' 或 'azureIdentity'。</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>{0} 中的 azure.auth 'azureIdentity' 不包含在此 shelly 构建中。请使用 'apiKey' 或 'azureCli'，或使用正式发布版。</value>
+	</data>
 </root>

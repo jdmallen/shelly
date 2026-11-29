@@ -399,4 +399,8 @@
 		<value>Unknown azure.auth '{0}' in {1}. Expected 'apiKey', 'azureCli' or 'azureIdentity'.</value>
 		<comment>{0} is the value found, {1} the config file path. Keep azure.auth, apiKey, azureCli and azureIdentity untranslated.</comment>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' in {0} isn't part of this build of shelly. Use 'apiKey' or 'azureCli', or a release build.</value>
+		<comment>{0} is the config file path. Shown by a build published with -p:ShellyAzureIdentity=false. Keep azure.auth, azureIdentity, apiKey and azureCli untranslated.</comment>
+	</data>
 </root>

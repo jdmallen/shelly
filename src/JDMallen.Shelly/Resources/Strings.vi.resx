@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>azure.auth không xác định '{0}' trong {1}. Cần là 'apiKey', 'azureCli' hoặc 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' trong {0} không có trong bản dựng shelly này. Hãy dùng 'apiKey' hoặc 'azureCli', hoặc bản phát hành chính thức.</value>
+	</data>
 </root>

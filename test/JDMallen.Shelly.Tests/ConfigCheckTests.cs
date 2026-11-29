@@ -8,11 +8,13 @@ public class ConfigCheckTests
 
 	private IReadOnlyList<string> FindMissing(
 		ShellyConfig config,
-		string? parseError = null) =>
+		string? parseError = null,
+		bool azureIdentitySupported = true) =>
 		ConfigCheck.FindMissing(
 			config,
 			parseError,
-			name => _environment.GetValueOrDefault(name));
+			name => _environment.GetValueOrDefault(name),
+			azureIdentitySupported);
 
 	[Fact]
 	public void Anthropic_WithoutKey_NeedsKey() => Assert.Equal(
@@ -203,6 +205,13 @@ public class ConfigCheckTests
 	[Fact]
 	public void Azure_AzureIdentity_NeedsNoKeyAndNoAz() => Assert.Empty(
 		FindMissing(AzureCliConfig(auth: AzureConfig.AZURE_IDENTITY_AUTH)));
+
+	[Fact]
+	public void Azure_AzureIdentity_NotInThisBuild_NeedsAuth() => Assert.Equal(
+		["azure.auth"],
+		FindMissing(
+			AzureCliConfig(auth: AzureConfig.AZURE_IDENTITY_AUTH),
+			azureIdentitySupported: false));
 
 	[Fact]
 	public void Azure_AzureIdentity_UnknownCredential_IsListed()

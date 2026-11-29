@@ -353,4 +353,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>Okänt azure.auth '{0}' i {1}. Förväntade 'apiKey', 'azureCli' eller 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' i {0} ingår inte i den här versionen av shelly. Använd 'apiKey' eller 'azureCli', eller en officiell release.</value>
+	</data>
 </root>

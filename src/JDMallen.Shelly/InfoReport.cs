@@ -22,7 +22,8 @@ internal static class InfoReport
 		ShellyConfig config,
 		Shell shell,
 		Func<string, string?> getEnvironmentVariable,
-		UsageReport? usage = null)
+		UsageReport? usage = null,
+		bool azureIdentitySupported = true)
 	{
 		var rows = new List<InfoRow>
 		{
@@ -61,7 +62,8 @@ internal static class InfoReport
 					rows,
 					config.Azure,
 					getEnvironmentVariable,
-					ShellyConfig.AuthenticationRecordPath(configPath));
+					ShellyConfig.AuthenticationRecordPath(configPath),
+					Features.AzureIdentity && azureIdentitySupported);
 
 				break;
 			case ProviderKind.Anthropic:
@@ -139,10 +141,18 @@ internal static class InfoReport
 		List<InfoRow> rows,
 		AzureConfig azure,
 		Func<string, string?> getEnvironmentVariable,
-		string authenticationRecordPath)
+		string authenticationRecordPath,
+		bool azureIdentitySupported)
 	{
 		switch (azure.AuthKind)
 		{
+			case AzureAuthKind.AzureIdentity when !azureIdentitySupported:
+				rows.Add(
+					("auth",
+						AzureConfig.AZURE_IDENTITY_AUTH
+						+ " (not in this build)"));
+
+				return;
 			case AzureAuthKind.AzureIdentity:
 				AddAzureIdentityRows(rows, azure, authenticationRecordPath);
 

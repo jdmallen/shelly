@@ -30,6 +30,14 @@
 				 failures) into a bare resource key. -->
 	</PropertyGroup>
 
+	<!-- -p:ShellyAzureIdentity=false leaves out the azureIdentity sign-in
+			 (Azure.Identity and MSAL, about 6.5 MB of the AOT binary); see
+			 Features.cs. apiKey and azureCli still work. Releases keep it. -->
+	<ItemGroup Condition="'$(ShellyAzureIdentity)' == 'false'">
+		<RuntimeHostConfigurationOption Include="JDMallen.Shelly.AzureIdentity"
+			Value="false" Trim="true"/>
+	</ItemGroup>
+
 	<ItemGroup>
 		<InternalsVisibleTo Include="JDMallen.Shelly.Tests"/>
 	</ItemGroup>

@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>{1} の azure.auth '{0}' は不明です。'apiKey'、'azureCli' または 'azureIdentity' を指定してください。</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>{0} の azure.auth 'azureIdentity' は、この shelly のビルドには含まれていません。'apiKey' または 'azureCli' を使うか、リリース版を使ってください。</value>
+	</data>
 </root>

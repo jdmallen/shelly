@@ -353,4 +353,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>azure.auth tidak dikenal '{0}' di {1}. Seharusnya 'apiKey', 'azureCli' atau 'azureIdentity'.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>azure.auth 'azureIdentity' di {0} tidak termasuk dalam build shelly ini. Gunakan 'apiKey' atau 'azureCli', atau build rilis.</value>
+	</data>
 </root>

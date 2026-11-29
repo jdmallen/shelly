@@ -352,4 +352,7 @@
 	<data name="UnknownAzureAuthFormat" xml:space="preserve">
 		<value>{1} içinde bilinmeyen azure.auth '{0}'. 'apiKey', 'azureCli' veya 'azureIdentity' bekleniyordu.</value>
 	</data>
+	<data name="AzureIdentityNotInBuildFormat" xml:space="preserve">
+		<value>{0} içindeki azure.auth 'azureIdentity' bu shelly derlemesinde yok. 'apiKey' veya 'azureCli' kullan ya da resmi bir sürüm kullan.</value>
+	</data>
 </root>
