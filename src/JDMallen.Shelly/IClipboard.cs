@@ -25,25 +25,10 @@ internal interface IClipboard
 /// </summary>
 internal sealed class SystemClipboard : IClipboard
 {
-	public bool IsAvailable
-	{
-		get
-		{
-			if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
-			{
-				return true;
-			}
-
-			(bool hasWayland, bool hasX11) = DetectDisplays();
-			if (!hasWayland && !hasX11)
-			{
-				return false;
-			}
-
-			return LinuxCandidates(hasWayland, hasX11)
-				.Any(candidate => IsOnPath(candidate.FileName));
-		}
-	}
+	public bool IsAvailable =>
+		OperatingSystem.IsWindows()
+		|| OperatingSystem.IsMacOS()
+		|| FindLinuxCommand(out _) is not null;
 
 	public async Task SetTextAsync(
 		string text,
@@ -76,25 +61,40 @@ internal sealed class SystemClipboard : IClipboard
 			return new ClipboardCommand("pbcopy", string.Empty);
 		}
 
-		// Linux / other Unix: the clipboard lives in the GUI session. Without a
-		// Wayland/X11 display (e.g. over a bare SSH connection) there is nothing
-		// to copy into, and the helpers would block trying to reach a compositor,
-		// so bail out early with a clear message.
+		return FindLinuxCommand(out string unavailableReason)
+			?? throw new InvalidOperationException(unavailableReason);
+	}
+
+	/// <summary>
+	/// The first Linux clipboard helper on PATH for the current display; null,
+	/// with the reason for the user, when there is none.
+	/// </summary>
+	private static ClipboardCommand? FindLinuxCommand(
+		out string unavailableReason)
+	{
+		// The clipboard lives in the GUI session. Without a Wayland/X11
+		// display (e.g. over a bare SSH connection) there is nothing to copy
+		// into, and the helpers would block trying to reach a compositor.
 		(bool hasWayland, bool hasX11) = DetectDisplays();
 		if (!hasWayland && !hasX11)
 		{
-			throw new InvalidOperationException(Strings.NoGraphicalSession);
+			unavailableReason = Strings.NoGraphicalSession;
+
+			return null;
 		}
 
+		unavailableReason = Strings.NoClipboardTool;
 		foreach (ClipboardCommand candidate in LinuxCandidates(
-						 hasWayland,
-						 hasX11)
-					 .Where(candidate => IsOnPath(candidate.FileName)))
+					 hasWayland,
+					 hasX11))
 		{
-			return candidate;
+			if (IsOnPath(candidate.FileName))
+			{
+				return candidate;
+			}
 		}
 
-		throw new InvalidOperationException(Strings.NoClipboardTool);
+		return null;
 	}
 
 	private static IEnumerable<ClipboardCommand> LinuxCandidates(
