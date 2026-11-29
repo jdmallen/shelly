@@ -517,6 +517,11 @@ with `LANG=ja_JP.UTF-8`. To try another language for one run:
 LC_ALL=ja_JP.UTF-8 shelly list files by size
 ```
 
+### Color
+
+shelly colors its menu and messages on a terminal. Set `NO_COLOR` to any
+value to turn color off. Output that is piped or captured is never colored.
+
 ### Edit on the command line (shell integration)
 
 The `[e]dit` action puts the suggested command onto your **next prompt**
