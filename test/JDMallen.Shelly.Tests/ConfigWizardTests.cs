@@ -466,6 +466,70 @@ public sealed class ConfigWizardTests : IDisposable
 		Assert.DoesNotContain(Strings.AzureCliSignInHeader, output);
 	}
 
+	[Theory]
+	[InlineData("default", "default")]
+	[InlineData("noSuchCredential", "interactiveBrowser")]
+	public void Azure_EscAtCredential_KeepsAKnownValue_ElseTakesTheFirst(
+		string current,
+		string expected)
+	{
+		new ShellyConfig
+		{
+			Provider = "azure",
+			Azure = new AzureConfig
+			{
+				Endpoint = "https://example.openai.azure.com",
+				Deployment = "gpt-6-luna",
+				Auth = AzureConfig.AZURE_IDENTITY_AUTH,
+				Credential = current,
+			},
+		}.Save(ConfigPath);
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // provider: current (azure)
+		_io.ReadLines.Enqueue("");              // azure.endpoint
+		_io.ReadLines.Enqueue("");              // azure.deployment
+		_io.ReadLines.Enqueue("");              // azure.reasoningModel
+		_io.ReadLines.Enqueue("");              // azure.maxTokens
+		_io.ReadLines.Enqueue("");              // azure.timeoutSeconds
+		_io.ReadKeys.Enqueue(ConsoleKey.Escape); // auth: keep Azure.Identity
+		_io.ReadKeys.Enqueue(ConsoleKey.Escape); // credential
+		_io.ReadLines.Enqueue("");              // azure.tenantId
+		_io.ReadLines.Enqueue("");              // azure.tokenScope
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // save
+
+		Assert.Equal(ConfigWizardOutcome.Saved, Run());
+
+		AzureConfig saved = Saved().Azure;
+		Assert.Equal(AzureConfig.AZURE_IDENTITY_AUTH, saved.Auth);
+		Assert.Equal(expected, saved.Credential);
+	}
+
+	[Fact]
+	public void Azure_EscAtUnrecognizedAuth_TakesTheApiKey()
+	{
+		new ShellyConfig
+		{
+			Provider = "azure",
+			Azure = new AzureConfig
+			{
+				Endpoint = "https://example.openai.azure.com",
+				Deployment = "gpt-6-luna",
+				Auth = "noSuchAuth",
+			},
+		}.Save(ConfigPath);
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // provider: current (azure)
+		_io.ReadLines.Enqueue("");              // azure.endpoint
+		_io.ReadLines.Enqueue("");              // azure.deployment
+		_io.ReadLines.Enqueue("");              // azure.reasoningModel
+		_io.ReadLines.Enqueue("");              // azure.maxTokens
+		_io.ReadLines.Enqueue("");              // azure.timeoutSeconds
+		_io.ReadKeys.Enqueue(ConsoleKey.Escape); // auth
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // save
+
+		Run();
+
+		Assert.Equal(AzureConfig.API_KEY_AUTH, Saved().Azure.Auth);
+	}
+
 	[Fact]
 	public void Azure_AzureIdentity_NonInteractiveCredential_HasNoTenantHint()
 	{

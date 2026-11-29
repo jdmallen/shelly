@@ -222,23 +222,15 @@ internal sealed class ConfigWizard
 
 		_io.WriteLine();
 		_io.WriteLine(Strings.AzureAuthHeader);
-		AzureAuthKind? currentKind = azure.AuthKind;
-		int current = Array.FindIndex(
-			AzureConfig.AuthMethods,
-			method => method.Kind == currentKind);
-		int chosen = _prompts.Choose(
-			[
-				Strings.AzureAuthApiKey(ChatProvider.AZURE_API_KEY_ENV_VAR),
-				Strings.AzureAuthAzureCli,
-				Strings.AzureAuthAzureIdentity,
-			],
-			Math.Max(current, 0));
-
-		// Esc keeps the current method; an unrecognized one becomes the key.
-		if (chosen != ConsolePrompts.CANCELLED || current < 0)
-		{
-			azure.Auth = AzureConfig.AuthMethods[Math.Max(chosen, 0)].Name;
-		}
+		azure.Auth = ChooseEntryName(
+				[
+					Strings.AzureAuthApiKey(ChatProvider.AZURE_API_KEY_ENV_VAR),
+					Strings.AzureAuthAzureCli,
+					Strings.AzureAuthAzureIdentity,
+				],
+				AzureConfig.AuthMethods,
+				azure.AuthKind)
+			?? azure.Auth;
 
 		switch (azure.AuthKind)
 		{
@@ -283,21 +275,35 @@ internal sealed class ConfigWizard
 	{
 		_io.WriteLine();
 		_io.WriteLine(Strings.AzureCredentialHeader);
-		AzureCredentialKind? currentKind = azure.CredentialKind;
-		int current = Array.FindIndex(
-			AzureConfig.Credentials,
-			entry => entry.Kind == currentKind);
-		int chosen = _prompts.Choose(
-			[.. AzureConfig.Credentials.Select(entry => entry.Name)],
-			Math.Max(current, 0));
+		azure.Credential = ChooseEntryName(
+				[.. AzureConfig.Credentials.Select(entry => entry.Name)],
+				AzureConfig.Credentials,
+				azure.CredentialKind)
+			?? azure.Credential;
+	}
 
-		// Esc keeps the current credential; an unrecognized one becomes the
-		// browser sign-in.
-		if (chosen != ConsolePrompts.CANCELLED || current < 0)
-		{
-			azure.Credential =
-				AzureConfig.Credentials[Math.Max(chosen, 0)].Name;
-		}
+	/// <summary>
+	/// Offers <paramref name="labels" />, one per entry, with the current
+	/// entry preselected, and returns the chosen entry's name. Null keeps the
+	/// current value: Esc keeps it, unless it names no entry, in which case
+	/// the first entry is chosen.
+	/// </summary>
+	private string? ChooseEntryName<TKind>(
+		IReadOnlyList<string> labels,
+		(string Name, TKind Kind)[] entries,
+		TKind? currentKind)
+		where TKind : struct
+	{
+		int current = Array.FindIndex(
+			entries,
+			entry => EqualityComparer<TKind?>.Default.Equals(
+				entry.Kind,
+				currentKind));
+		int chosen = _prompts.Choose(labels, Math.Max(current, 0));
+
+		return chosen == ConsolePrompts.CANCELLED && current >= 0
+			? null
+			: entries[Math.Max(chosen, 0)].Name;
 	}
 
 	private static bool IsInvalidScope(string tokenScope) =>
