@@ -63,6 +63,7 @@ public class PromptsTests
 
 	[Theory]
 	[InlineData("dash", "POSIX sh (dash)")]
+	[InlineData("sh", "POSIX sh")]
 	[InlineData("pwsh", "PowerShell")]
 	[InlineData("xonsh", "xonsh")]
 	public void Suggestion_NamesTheShell(string shellName, string displayName)

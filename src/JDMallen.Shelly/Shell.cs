@@ -74,7 +74,8 @@ internal sealed record Shell(
 			DashC,
 			POSIX_HINT,
 			EXPORT,
-			"~/.profile"),
+			"~/.profile",
+			ShowsInvokedName: true),
 		new(
 			["ksh", "ksh93", "mksh", "lksh", "oksh", "pdksh"],
 			"KornShell",
@@ -211,8 +212,8 @@ internal sealed record Shell(
 					? nameOrPath
 					: name;
 
-		string displayName = known.DisplayName == "POSIX sh" && name != "sh"
-			? $"POSIX sh ({name})"
+		string displayName = known.ShowsInvokedName && name != known.Names[0]
+			? $"{known.DisplayName} ({name})"
 			: known.DisplayName;
 
 		return new Shell(
@@ -277,11 +278,17 @@ internal sealed record Shell(
 	/// <param name="StartupFile">
 	/// Where that line goes; null when it is run once instead.
 	/// </param>
+	/// <param name="ShowsInvokedName">
+	/// Whether the display name adds the name the shell was run as, e.g.
+	/// "POSIX sh (dash)", where one entry covers several implementations.
+	/// Not for the first, generic name.
+	/// </param>
 	private sealed record KnownShell(
 		string[] Names,
 		string DisplayName,
 		string[] CommandFlags,
 		string? PromptHint,
 		string? SetVariable,
-		string? StartupFile);
+		string? StartupFile,
+		bool ShowsInvokedName = false);
 }
