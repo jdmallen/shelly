@@ -17,7 +17,12 @@
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+		<AnalysisLevel>latest-recommended</AnalysisLevel>
+		<!--
+				 A new warning fails CI (GitHub Actions sets CI=true)
+				 without breaking a local build in the middle of a change.
+		-->
+		<TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
 	</PropertyGroup>
 
 </Project>

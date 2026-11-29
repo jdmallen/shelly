@@ -301,7 +301,7 @@ internal sealed class ReplLoop
 	/// Reports a failed request: in red on the terminal, or on stderr when
 	/// stdout is piped or captured, so it never passes for a command.
 	/// </summary>
-	private ReplResult Fail(string message, bool interactive)
+	private ReplResult.Failed Fail(string message, bool interactive)
 	{
 		// The message may carry a server's error body.
 		message = TerminalText.Escape(message);
