@@ -29,9 +29,7 @@ internal static class TerminalText
 		for (var index = 0; index < text.Length; index++)
 		{
 			char character = text[index];
-			if (character == '\r'
-				&& index + 1 < text.Length
-				&& text[index + 1] == '\n')
+			if (IsCrlfCarriageReturn(text, index))
 			{
 				// CRLF: drop the CR, the LF is appended next.
 				continue;
@@ -42,6 +40,7 @@ internal static class TerminalText
 				escaped.Append(character);
 			}
 			else
+			{
 				switch (character)
 				{
 					case '\r':
@@ -65,6 +64,7 @@ internal static class TerminalText
 
 						break;
 				}
+			}
 		}
 
 		return escaped.ToString();
@@ -79,11 +79,7 @@ internal static class TerminalText
 	{
 		for (var index = 0; index < text.Length; index++)
 		{
-			char character = text[index];
-			bool isCrlf = character == '\r'
-				&& index + 1 < text.Length
-				&& text[index + 1] == '\n';
-			if (NeedsEscape(character) && !isCrlf)
+			if (NeedsEscape(text[index]) && !IsCrlfCarriageReturn(text, index))
 			{
 				return true;
 			}
@@ -91,6 +87,14 @@ internal static class TerminalText
 
 		return false;
 	}
+
+	/// <summary>
+	/// Whether <paramref name="index" /> is the CR of a CRLF.
+	/// </summary>
+	private static bool IsCrlfCarriageReturn(string text, int index) =>
+		text[index] == '\r'
+		&& index + 1 < text.Length
+		&& text[index + 1] == '\n';
 
 	private static bool NeedsEscape(char character) =>
 		(char.IsControl(character) && character is not ('\n' or '\t'))
