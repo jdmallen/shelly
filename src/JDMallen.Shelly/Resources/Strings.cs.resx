@@ -161,7 +161,10 @@
 		<value>Přepínač '{0}' je neznámý.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Upozornění: nepodařilo se zpracovat {0}: {1}. Použijí se výchozí hodnoty.</value>
+		<value>Upozornění: nepodařilo se načíst {0}: {1}. Použijí se výchozí hodnoty.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>je to symbolický odkaz na {0}, který neexistuje</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Nebyla zjištěna grafická relace (chybí WAYLAND_DISPLAY i DISPLAY). Schránka není v relaci bez grafického rozhraní ani přes SSH k dispozici.</value>
@@ -215,7 +218,7 @@
 		<value>Konfigurační soubor: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} nelze zpracovat: {1}. Uložením ho nahradíš zde zadanými hodnotami; stávající soubor se nejprve zazálohuje.</value>
+		<value>{0} nelze načíst: {1}. Uložením ho nahradíš zde zadanými hodnotami; stávající soubor, pokud existuje, se nejprve zazálohuje.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Pokračovat?</value>

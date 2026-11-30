@@ -306,6 +306,9 @@ internal static class Strings
 	public static string UnknownOption(string option) =>
 		Format("UnknownOptionFormat", option);
 
+	public static string ConfigLinkTargetMissing(string target) =>
+		Format("ConfigLinkTargetMissingFormat", target);
+
 	public static string ConfigParseWarning(string path, string message) =>
 		Format("ConfigParseWarningFormat", path, message);
 

@@ -161,7 +161,10 @@
 		<value>未知选项 '{0}'。</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>警告：无法解析 {0}：{1}。将使用默认设置。</value>
+		<value>警告：无法加载 {0}：{1}。将使用默认设置。</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>它是指向 {0} 的符号链接，而该目标不存在</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>未检测到图形会话（没有 WAYLAND_DISPLAY 或 DISPLAY）。在无头或 SSH 会话中无法使用剪贴板。</value>
@@ -215,7 +218,7 @@
 		<value>配置文件：{0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>无法解析 {0}：{1}。保存后将以此处输入的值替换该文件；当前文件会先备份。</value>
+		<value>无法加载 {0}：{1}。保存后将以此处输入的值替换该文件；如有当前文件，会先备份。</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>继续？</value>

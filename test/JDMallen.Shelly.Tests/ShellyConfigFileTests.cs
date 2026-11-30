@@ -120,6 +120,44 @@ public sealed class ShellyConfigFileTests : IDisposable
 		Assert.NotNull(parseError);
 		Assert.Equal(ShellyConfig.ANTHROPIC_PROVIDER, loaded.Provider);
 		Assert.Equal("{ not json", File.ReadAllText(ConfigPath));
+
+		// The warning adds its own period: no "..".
+		Assert.DoesNotContain(
+			"..",
+			Strings.ConfigParseWarning(ConfigPath, parseError));
+	}
+
+	[Fact]
+	public void Load_DanglingSymlink_NamesTheTargetAndCreatesNothing()
+	{
+		Assert.SkipWhen(
+			OperatingSystem.IsWindows(),
+			"Creating symlinks needs extra rights on Windows.");
+		string target = Path.Combine(_directory, "dotfiles", "shelly.json");
+		File.CreateSymbolicLink(ConfigPath, target);
+
+		ShellyConfig loaded = ShellyConfig.Load(
+			ConfigPath,
+			out string? parseError);
+
+		Assert.Equal(Strings.ConfigLinkTargetMissing(target), parseError);
+		Assert.Equal(ShellyConfig.ANTHROPIC_PROVIDER, loaded.Provider);
+		Assert.False(Directory.Exists(Path.GetDirectoryName(target)));
+	}
+
+	[Fact]
+	public void Load_SymlinkLoop_ReportsErrorInsteadOfThrowing()
+	{
+		Assert.SkipWhen(
+			OperatingSystem.IsWindows(),
+			"Creating symlinks needs extra rights on Windows.");
+		string other = Path.Combine(_directory, "other.json");
+		File.CreateSymbolicLink(ConfigPath, other);
+		File.CreateSymbolicLink(other, ConfigPath);
+
+		ShellyConfig.Load(ConfigPath, out string? parseError);
+
+		Assert.NotNull(parseError);
 	}
 
 	[Theory]

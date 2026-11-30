@@ -161,7 +161,10 @@
 		<value>Optie '{0}' is onbekend.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Waarschuwing: kan {0} niet verwerken: {1}. Standaardwaarden worden gebruikt.</value>
+		<value>Waarschuwing: kan {0} niet laden: {1}. Standaardwaarden worden gebruikt.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>het is een symbolische link naar {0}, dat niet bestaat</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Geen grafische sessie gedetecteerd (geen WAYLAND_DISPLAY of DISPLAY). Het klembord is niet beschikbaar in een headless- of SSH-sessie.</value>
@@ -216,7 +219,7 @@
 		<value>Configuratiebestand: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} kon niet worden gelezen: {1}. Opslaan vervangt het door de waarden die je hier invoert; van het huidige bestand wordt eerst een back-up gemaakt.</value>
+		<value>{0} kon niet worden geladen: {1}. Opslaan vervangt het door de waarden die je hier invoert; van een bestaand bestand wordt eerst een back-up gemaakt.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Doorgaan?</value>

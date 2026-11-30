@@ -161,7 +161,10 @@
 		<value>A opção '{0}' é desconhecida.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Aviso: falha ao analisar {0}: {1}. Usando os valores padrão.</value>
+		<value>Aviso: não foi possível carregar {0}: {1}. Usando os valores padrão.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>é um link simbólico para {0}, que não existe</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Nenhuma sessão gráfica detectada (sem WAYLAND_DISPLAY ou DISPLAY). A área de transferência não está disponível em sessões sem interface gráfica ou via SSH.</value>
@@ -215,7 +218,7 @@
 		<value>Arquivo de configuração: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>Não foi possível ler {0}: {1}. Salvar vai substituí-lo pelos valores informados aqui; antes é feito um backup do arquivo atual.</value>
+		<value>Não foi possível carregar {0}: {1}. Salvar vai substituí-lo pelos valores informados aqui; se houver um arquivo atual, antes é feito um backup dele.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Continuar?</value>

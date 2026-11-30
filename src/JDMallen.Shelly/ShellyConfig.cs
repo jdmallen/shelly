@@ -80,9 +80,11 @@ internal sealed class ShellyConfig
 
 	/// <summary>
 	/// Loads <paramref name="path" />, writing a default file first if there is
-	/// none. A file that fails to parse yields the defaults, with the parser's
-	/// message in <paramref name="parseError" />, so a caller about to save can
-	/// tell the defaults apart from the user's settings.
+	/// none. A file that fails to parse or read, or a symlink to nothing,
+	/// yields the defaults, with the reason in <paramref name="parseError" />,
+	/// so a caller about to save can tell the defaults apart from the user's
+	/// settings. A symlink's missing target isn't created here: it may be a
+	/// dotfiles checkout that isn't there yet.
 	/// </summary>
 	internal static ShellyConfig Load(string path, out string? parseError)
 	{
@@ -105,6 +107,15 @@ internal sealed class ShellyConfig
 
 		try
 		{
+			// File.Exists is true for a symlink whose target is missing.
+			string? missingTarget = MissingLinkTarget(path);
+			if (missingTarget is not null)
+			{
+				parseError = Strings.ConfigLinkTargetMissing(missingTarget);
+
+				return new ShellyConfig();
+			}
+
 			using FileStream stream = File.OpenRead(path);
 			ShellyConfig? loaded = JsonSerializer.Deserialize(
 				stream,
@@ -120,10 +131,29 @@ internal sealed class ShellyConfig
 									   or IOException
 									   or UnauthorizedAccessException)
 		{
-			parseError = ex.Message;
+			// The message ends in a period, and so will the sentence it's in.
+			parseError = ex.Message.TrimEnd('.');
 
 			return new ShellyConfig();
 		}
+	}
+
+	/// <summary>
+	/// The path <paramref name="path" /> finally points to, when it's a
+	/// symlink whose target doesn't exist; otherwise null.
+	/// </summary>
+	/// <exception cref="IOException">A symlink loop.</exception>
+	internal static string? MissingLinkTarget(string path)
+	{
+		var file = new FileInfo(path);
+		if (file.LinkTarget is null)
+		{
+			return null;
+		}
+
+		FileSystemInfo? target = file.ResolveLinkTarget(true);
+
+		return target is null || target.Exists ? null : target.FullName;
 	}
 
 	/// <summary>

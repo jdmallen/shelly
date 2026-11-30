@@ -161,7 +161,10 @@
 		<value>ไม่รู้จักตัวเลือก '{0}'</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>คำเตือน: แยกวิเคราะห์ {0} ไม่สำเร็จ: {1} จะใช้ค่าเริ่มต้นแทน</value>
+		<value>คำเตือน: โหลด {0} ไม่สำเร็จ: {1} จะใช้ค่าเริ่มต้นแทน</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>เป็นลิงก์สัญลักษณ์ไปยัง {0} ซึ่งไม่มีอยู่</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>ไม่พบเซสชันกราฟิก (ไม่มี WAYLAND_DISPLAY หรือ DISPLAY) ไม่สามารถใช้คลิปบอร์ดผ่านเซสชัน headless/SSH ได้</value>
@@ -215,7 +218,7 @@
 		<value>ไฟล์การตั้งค่า: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>ไม่สามารถอ่าน {0} ได้: {1} การบันทึกจะแทนที่ไฟล์ด้วยค่าที่ป้อนที่นี่ โดยจะสำรองไฟล์ปัจจุบันไว้ก่อน</value>
+		<value>ไม่สามารถโหลด {0} ได้: {1} การบันทึกจะแทนที่ไฟล์ด้วยค่าที่ป้อนที่นี่ โดยจะสำรองไฟล์ปัจจุบันไว้ก่อนหากมีอยู่</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>ดำเนินการต่อหรือไม่?</value>

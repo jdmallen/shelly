@@ -161,7 +161,10 @@
 		<value>Alternativet '{0}' är okänt.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Varning: kunde inte tolka {0}: {1}. Använder standardvärden.</value>
+		<value>Varning: kunde inte läsa in {0}: {1}. Använder standardvärden.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>den är en symbolisk länk till {0}, som inte finns</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Ingen grafisk session hittades (varken WAYLAND_DISPLAY eller DISPLAY). Urklipp är inte tillgängligt i en headless- eller SSH-session.</value>
@@ -216,7 +219,7 @@
 		<value>Konfigurationsfil: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} kunde inte tolkas: {1}. När du sparar ersätts den med värdena du anger här; den nuvarande filen säkerhetskopieras först.</value>
+		<value>{0} kunde inte läsas in: {1}. När du sparar ersätts den med värdena du anger här; en befintlig fil säkerhetskopieras först.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Fortsätta?</value>

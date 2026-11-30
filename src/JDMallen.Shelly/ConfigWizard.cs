@@ -455,7 +455,9 @@ internal sealed class ConfigWizard
 	{
 		try
 		{
-			if (backUpFirst && File.Exists(_configPath))
+			if (backUpFirst
+				&& File.Exists(_configPath)
+				&& ShellyConfig.MissingLinkTarget(_configPath) is null)
 			{
 				var timestamp = _utcNow()
 					.ToString(

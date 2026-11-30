@@ -161,7 +161,10 @@
 		<value>L'opzione '{0}' è sconosciuta.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Avviso: impossibile analizzare {0}: {1}. Verranno usati i valori predefiniti.</value>
+		<value>Avviso: impossibile caricare {0}: {1}. Verranno usati i valori predefiniti.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>è un link simbolico a {0}, che non esiste</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Nessuna sessione grafica rilevata (né WAYLAND_DISPLAY né DISPLAY). Gli appunti non sono disponibili in una sessione headless o SSH.</value>
@@ -216,7 +219,7 @@
 		<value>File di configurazione: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>Impossibile leggere {0}: {1}. Salvando verrà sostituito con i valori inseriti qui; prima viene fatto un backup del file attuale.</value>
+		<value>Impossibile caricare {0}: {1}. Salvando verrà sostituito con i valori inseriti qui; se esiste un file attuale, prima ne viene fatto un backup.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Continuare?</value>

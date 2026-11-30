@@ -161,7 +161,10 @@
 		<value>Opcja '{0}' jest nieznana.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Ostrzeżenie: nie udało się przetworzyć {0}: {1}. Używane są wartości domyślne.</value>
+		<value>Ostrzeżenie: nie udało się wczytać {0}: {1}. Używane są wartości domyślne.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>to dowiązanie symboliczne do {0}, który nie istnieje</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Nie wykryto sesji graficznej (brak WAYLAND_DISPLAY i DISPLAY). Schowek nie jest dostępny w sesji bez interfejsu graficznego ani przez SSH.</value>
@@ -215,7 +218,7 @@
 		<value>Plik konfiguracyjny: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>Nie można odczytać {0}: {1}. Zapisanie zastąpi go wartościami wprowadzonymi tutaj; najpierw zostanie utworzona kopia zapasowa bieżącego pliku.</value>
+		<value>Nie można wczytać {0}: {1}. Zapisanie zastąpi go wartościami wprowadzonymi tutaj; jeśli bieżący plik istnieje, najpierw zostanie utworzona jego kopia zapasowa.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Kontynuować?</value>

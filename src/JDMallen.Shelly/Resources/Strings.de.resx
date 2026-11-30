@@ -161,7 +161,10 @@
 		<value>Option '{0}' ist unbekannt.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Warnung: {0} konnte nicht gelesen werden: {1}. Standardwerte werden verwendet.</value>
+		<value>Warnung: {0} konnte nicht geladen werden: {1}. Standardwerte werden verwendet.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>sie ist ein symbolischer Link auf {0}, das nicht existiert</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Keine grafische Sitzung erkannt (weder WAYLAND_DISPLAY noch DISPLAY). Die Zwischenablage ist in einer Headless- oder SSH-Sitzung nicht verfügbar.</value>
@@ -216,7 +219,7 @@
 		<value>Konfigurationsdatei: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} konnte nicht gelesen werden: {1}. Beim Speichern wird sie durch die hier eingegebenen Werte ersetzt; die aktuelle Datei wird vorher gesichert.</value>
+		<value>{0} konnte nicht geladen werden: {1}. Beim Speichern wird sie durch die hier eingegebenen Werte ersetzt; eine vorhandene Datei wird vorher gesichert.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Fortfahren?</value>

@@ -161,7 +161,10 @@
 		<value>L'option '{0}' est inconnue.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Avertissement : impossible d'analyser {0} : {1}. Valeurs par défaut utilisées.</value>
+		<value>Avertissement : impossible de charger {0} : {1}. Valeurs par défaut utilisées.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>c'est un lien symbolique vers {0}, qui n'existe pas</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Aucune session graphique détectée (ni WAYLAND_DISPLAY ni DISPLAY). Le presse-papiers n'est pas disponible dans une session sans affichage ou SSH.</value>
@@ -215,7 +218,7 @@
 		<value>Fichier de configuration : {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>Impossible de lire {0} : {1}. L'enregistrement le remplacera par les valeurs saisies ici ; le fichier actuel est d'abord sauvegardé.</value>
+		<value>Impossible de charger {0} : {1}. L'enregistrement le remplacera par les valeurs saisies ici ; le fichier actuel, s'il existe, est d'abord sauvegardé.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Continuer ?</value>

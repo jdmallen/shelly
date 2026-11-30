@@ -161,7 +161,10 @@
 		<value>Opsi '{0}' tidak dikenal.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Peringatan: gagal mengurai {0}: {1}. Menggunakan nilai bawaan.</value>
+		<value>Peringatan: gagal memuat {0}: {1}. Menggunakan nilai bawaan.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>itu tautan simbolis ke {0}, yang tidak ada</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Tidak ada sesi grafis yang terdeteksi (tidak ada WAYLAND_DISPLAY atau DISPLAY). Papan klip tidak tersedia di sesi headless/SSH.</value>
@@ -216,7 +219,7 @@
 		<value>Berkas konfigurasi: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} tidak dapat dibaca: {1}. Menyimpan akan menggantinya dengan nilai yang dimasukkan di sini; berkas saat ini dicadangkan terlebih dahulu.</value>
+		<value>{0} tidak dapat dimuat: {1}. Menyimpan akan menggantinya dengan nilai yang dimasukkan di sini; berkas saat ini, jika ada, dicadangkan terlebih dahulu.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Lanjutkan?</value>

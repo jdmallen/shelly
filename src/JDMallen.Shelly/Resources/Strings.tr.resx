@@ -161,7 +161,10 @@
 		<value>'{0}' seçeneği bilinmiyor.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Uyarı: {0} ayrıştırılamadı: {1}. Varsayılanlar kullanılıyor.</value>
+		<value>Uyarı: {0} yüklenemedi: {1}. Varsayılanlar kullanılıyor.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>var olmayan {0} dosyasına sembolik bağlantı</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Grafik oturum algılanmadı (WAYLAND_DISPLAY veya DISPLAY yok). Pano, ekransız (headless) veya SSH oturumunda kullanılamaz.</value>
@@ -215,7 +218,7 @@
 		<value>Yapılandırma dosyası: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} ayrıştırılamadı: {1}. Kaydetmek onu burada girilen değerlerle değiştirir; mevcut dosyanın önce yedeği alınır.</value>
+		<value>{0} yüklenemedi: {1}. Kaydetmek onu burada girilen değerlerle değiştirir; mevcut bir dosya varsa önce yedeği alınır.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Devam edilsin mi?</value>

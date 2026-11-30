@@ -14,7 +14,7 @@ internal static class ConfigCheck
 
 	/// <param name="config">The configuration to check.</param>
 	/// <param name="parseError">
-	/// The parser's message when <c>config.json</c> couldn't be read, else null.
+	/// Why <c>config.json</c> couldn't be loaded, else null.
 	/// </param>
 	/// <param name="getEnv">A function to retrieve environment variables.</param>
 	/// <param name="azureIdentitySupported">

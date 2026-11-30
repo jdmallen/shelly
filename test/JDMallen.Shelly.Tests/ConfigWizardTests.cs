@@ -697,6 +697,30 @@ public sealed class ConfigWizardTests : IDisposable
 	}
 
 	[Fact]
+	public void DanglingSymlink_Continuing_SavesToTheTarget()
+	{
+		Assert.SkipWhen(
+			OperatingSystem.IsWindows(),
+			"Creating symlinks needs extra rights on Windows.");
+		string target = Path.Combine(_directory, "dotfiles", "shelly.json");
+		File.CreateSymbolicLink(ConfigPath, target);
+		_io.ReadKeys.Enqueue(ConsoleKey.Y);     // continue
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // provider
+		_io.ReadLines.Enqueue("");              // anthropic.model
+		_io.ReadKeys.Enqueue(ConsoleKey.Enter); // save
+
+		Assert.Equal(ConfigWizardOutcome.Saved, Run());
+
+		// Nothing to back up; the link stays and its target now exists.
+		Assert.Contains(Strings.ConfigLinkTargetMissing(target), Output);
+		Assert.Empty(Directory.GetFiles(_directory, "config.json.bak_*"));
+		Assert.NotNull(new FileInfo(ConfigPath).LinkTarget);
+		Assert.Equal(
+			ShellyConfig.ANTHROPIC_PROVIDER,
+			ShellyConfig.Load(target, out _).Provider);
+	}
+
+	[Fact]
 	public void UnparseableFile_Continuing_BacksUpBeforeSaving()
 	{
 		File.WriteAllText(ConfigPath, "{ not json");

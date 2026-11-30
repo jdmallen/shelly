@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A config symlinked to a missing file read like a JSON error**: the
+  warning said "failed to parse" with a doubled period. It now says the
+  config is a symlink to a path that doesn't exist, and `shelly --config`
+  saves to that path instead of failing while backing up a file that
+  isn't there. Other load warnings say "couldn't load".
 - **`yes | shelly` ran out of memory**: piped input was read whole before
   its size was checked. shelly now reads up to the limit, and past the
   maximum it stops and exits 1.

@@ -161,7 +161,10 @@
 		<value>알 수 없는 옵션 '{0}'입니다.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>경고: {0}을(를) 구문 분석하지 못했습니다: {1}. 기본값을 사용합니다.</value>
+		<value>경고: {0}을(를) 불러오지 못했습니다: {1}. 기본값을 사용합니다.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>존재하지 않는 {0}을(를) 가리키는 심볼릭 링크입니다</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>그래픽 세션이 감지되지 않았습니다(WAYLAND_DISPLAY 또는 DISPLAY 없음). 헤드리스/SSH 세션에서는 클립보드를 사용할 수 없습니다.</value>
@@ -215,7 +218,7 @@
 		<value>구성 파일: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0}을(를) 구문 분석할 수 없습니다: {1}. 저장하면 여기에서 입력한 값으로 바뀌며, 현재 파일은 먼저 백업됩니다.</value>
+		<value>{0}을(를) 불러올 수 없습니다: {1}. 저장하면 여기에서 입력한 값으로 바뀌며, 현재 파일이 있으면 먼저 백업됩니다.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>계속하시겠습니까?</value>

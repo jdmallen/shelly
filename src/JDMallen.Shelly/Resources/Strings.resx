@@ -177,7 +177,11 @@
 		<value>Option '{0}' is unknown.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Warning: failed to parse {0}: {1}. Using defaults.</value>
+		<value>Warning: couldn't load {0}: {1}. Using defaults.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>it's a symlink to {0}, which doesn't exist</value>
+		<comment>{0} is the path the config symlink points to. Fills {1} of ConfigParseWarningFormat and ConfigUnreadableFormat, so it starts lowercase and has no final period; "it" is the config file.</comment>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>No graphical session detected (no WAYLAND_DISPLAY or DISPLAY). The clipboard isn't available over a headless/SSH session.</value>
@@ -234,8 +238,8 @@
 		<value>Config file: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>{0} could not be parsed: {1}. Saving will replace it with the values entered here; the current file is backed up first.</value>
-		<comment>{0} is the config file path, {1} the JSON parser's message. Followed by ContinuePrompt and [y/N]; the y/n keys are fixed in every language.</comment>
+		<value>{0} couldn't be loaded: {1}. Saving will replace it with the values entered here, after backing up the current file if there is one.</value>
+		<comment>{0} is the config file path, {1} the reason: the JSON parser's message or ConfigLinkTargetMissingFormat. Followed by ContinuePrompt and [y/N]; the y/n keys are fixed in every language.</comment>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Continue?</value>

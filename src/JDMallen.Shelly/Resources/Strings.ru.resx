@@ -161,7 +161,10 @@
 		<value>Неизвестный параметр '{0}'.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Предупреждение: не удалось разобрать {0}: {1}. Используются значения по умолчанию.</value>
+		<value>Предупреждение: не удалось загрузить {0}: {1}. Используются значения по умолчанию.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>это символическая ссылка на {0}, которого не существует</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>Графический сеанс не обнаружен (нет WAYLAND_DISPLAY и DISPLAY). Буфер обмена недоступен в сеансе без графики или по SSH.</value>
@@ -215,7 +218,7 @@
 		<value>Файл конфигурации: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>Не удалось разобрать {0}: {1}. При сохранении он будет заменён введёнными здесь значениями; перед этим будет создана резервная копия текущего файла.</value>
+		<value>Не удалось загрузить {0}: {1}. При сохранении он будет заменён введёнными здесь значениями; если текущий файл существует, сначала будет создана его резервная копия.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>Продолжить?</value>

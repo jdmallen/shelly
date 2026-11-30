@@ -161,7 +161,10 @@
 		<value>不明的選項 '{0}'。</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>警告：無法剖析 {0}：{1}。將使用預設值。</value>
+		<value>警告：無法載入 {0}：{1}。將使用預設值。</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>它是指向 {0} 的符號連結，而該目標不存在</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>未偵測到圖形工作階段（沒有 WAYLAND_DISPLAY 或 DISPLAY）。在無頭或 SSH 工作階段中無法使用剪貼簿。</value>
@@ -215,7 +218,7 @@
 		<value>設定檔：{0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>無法剖析 {0}：{1}。儲存後會以此處輸入的值取代該檔案；目前的檔案會先備份。</value>
+		<value>無法載入 {0}：{1}。儲存後會以此處輸入的值取代該檔案；如有目前的檔案，會先備份。</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>要繼續嗎？</value>

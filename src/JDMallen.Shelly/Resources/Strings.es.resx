@@ -162,7 +162,10 @@
 		<value>La opción '{0}' es desconocida.</value>
 	</data>
 	<data name="ConfigParseWarningFormat" xml:space="preserve">
-		<value>Advertencia: no se pudo analizar {0}: {1}. Se usarán los valores predeterminados.</value>
+		<value>Advertencia: no se pudo cargar {0}: {1}. Se usarán los valores predeterminados.</value>
+	</data>
+	<data name="ConfigLinkTargetMissingFormat" xml:space="preserve">
+		<value>es un enlace simbólico a {0}, que no existe</value>
 	</data>
 	<data name="NoGraphicalSession" xml:space="preserve">
 		<value>No se detectó una sesión gráfica (ni WAYLAND_DISPLAY ni DISPLAY). El portapapeles no está disponible en una sesión sin interfaz gráfica o por SSH.</value>
@@ -216,7 +219,7 @@
 		<value>Archivo de configuración: {0}</value>
 	</data>
 	<data name="ConfigUnreadableFormat" xml:space="preserve">
-		<value>No se pudo leer {0}: {1}. Al guardar se reemplazará por los valores introducidos aquí; antes se hace una copia de seguridad del archivo actual.</value>
+		<value>No se pudo cargar {0}: {1}. Al guardar se reemplazará por los valores introducidos aquí; si existe un archivo actual, antes se hace una copia de seguridad.</value>
 	</data>
 	<data name="ContinuePrompt" xml:space="preserve">
 		<value>¿Continuar?</value>
