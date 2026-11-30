@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>管道输入超过了 {0:N0} KB 的最大值（pipedInput.maxKilobytes），因此未发送任何内容。</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>仍在等待管道输入结束（目前 {0:N0} KB）。按 Ctrl+C 停止。</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>{0} 秒内没有收到管道输入，也没有终端，因此仅发送了提示。</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>仍然发送吗？</value>
 	</data>

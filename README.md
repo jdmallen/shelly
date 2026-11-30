@@ -409,6 +409,13 @@ within the same limits:
 cat error.log | shelly fix the permission problem in this
 ```
 
+If piped input hasn't ended after a second, shelly says it's still waiting,
+on stderr or, when that's captured, on the terminal itself, so a pipe that
+stays open doesn't hang it in silence; Ctrl+C stops it. With a prompt in the
+arguments, no terminal at all and nothing piped after 3 seconds, as when an
+editor plugin runs shelly with a stdin it never writes to, shelly sends the
+prompt on its own and says so on stderr.
+
 In a loop that reads its own input (`while read f; do ... done < list`),
 shelly would read the rest of the list too, as `ssh` does without `-n`. Give
 it `< /dev/null` there: `shelly describe "$f" < /dev/null`.

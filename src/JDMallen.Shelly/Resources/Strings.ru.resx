@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>Ввод через конвейер больше максимума {0:N0} КБ (pipedInput.maxKilobytes), поэтому ничего не отправлено.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Всё ещё жду окончания ввода через конвейер (пока {0:N0} КБ). Нажми Ctrl+C, чтобы остановить.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>За {0} с через конвейер ничего не пришло, а терминала нет, поэтому отправлен только запрос.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Всё равно отправить?</value>
 	</data>

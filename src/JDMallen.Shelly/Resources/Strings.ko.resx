@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>파이프 입력이 최대 {0:N0}KB(pipedInput.maxKilobytes)를 넘어서 아무것도 보내지 않았습니다.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>파이프 입력이 끝나기를 기다리는 중입니다(지금까지 {0:N0}KB). Ctrl+C로 중지할 수 있습니다.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>{0}초 안에 파이프 입력이 없고 터미널도 없어 프롬프트만 보냈습니다.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>그래도 보낼까요?</value>
 	</data>

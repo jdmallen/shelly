@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>Input dari pipe melebihi maksimum {0:N0} KB (pipedInput.maxKilobytes), jadi tidak ada yang dikirim.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Masih menunggu input dari pipe selesai (sejauh ini {0:N0} KB). Tekan Ctrl+C untuk berhenti.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>Tidak ada input dari pipe dalam {0} detik dan tidak ada terminal, jadi prompt dikirim sendiri.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Tetap kirim?</value>
 	</data>

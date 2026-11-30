@@ -17,7 +17,9 @@ public class ReplLoopTests
 
 	private ReplLoop NewLoop(
 		bool editEnabled = false,
-		PipedInputConfig? pipedInput = null) => new(
+		PipedInputConfig? pipedInput = null,
+		TimeSpan? noticeWait = null,
+		TimeSpan? cutoffWait = null) => new(
 		_provider,
 		_io,
 		_clipboard,
@@ -26,9 +28,11 @@ public class ReplLoopTests
 		pipedInput: pipedInput)
 	{
 		// A quiet pipe counts as idle at once, so no test waits; the
-		// read-ahead time is tested on its own.
+		// read-ahead time and the notice are tested on their own.
 		PipedInputIdleWait = TimeSpan.Zero,
 		PipedInputReadAheadTime = Timeout.InfiniteTimeSpan,
+		PipedInputNoticeWait = noticeWait ?? Timeout.InfiniteTimeSpan,
+		PipedInputCutoffWait = cutoffWait ?? Timeout.InfiniteTimeSpan,
 	};
 
 	[Fact]
@@ -615,6 +619,117 @@ public class ReplLoopTests
 		Assert.IsType<ReplResult.Failed>(result);
 		Assert.Empty(_provider.SuggestionPrompts);
 		Assert.Contains(Strings.NoTerminalToConfirm, _io.Errors.ToString());
+	}
+
+	[Fact]
+	public async Task PromptArgs_QuietPipe_NoTerminal_SendsThePromptAlone()
+	{
+		// An editor plugin that opened stdin and never writes to it.
+		PipeIn(string.Empty);
+		_io.StdinStaysOpen = true;
+		_io.IsErrorRedirected = true;
+		_io.HasTerminal = false;
+		_provider.SuggestionResponses.Enqueue("ls");
+
+		ReplResult result = await NewLoop(
+				noticeWait: TimeSpan.FromMilliseconds(20),
+				cutoffWait: TimeSpan.FromMilliseconds(60))
+			.RunAsync("list files", TestContext.Current.CancellationToken);
+
+		Assert.IsType<ReplResult.Quit>(result);
+		Assert.Equal(["list files"], _provider.SuggestionPrompts);
+		Assert.Contains(
+			Strings.NoPipedInputArrived(1),
+			_io.Errors.ToString());
+	}
+
+	[Fact]
+	public async Task PromptArgs_SlowPipe_NoTerminal_WithinTheWait_SendsBoth()
+	{
+		// ssh host cat app.log under cron: the first line takes a moment.
+		PipeIn(string.Empty);
+		_io.StdinQuietFor = TimeSpan.FromMilliseconds(100);
+		_io.StdinAfterQuiet = "disk full\n";
+		_io.IsErrorRedirected = true;
+		_io.HasTerminal = false;
+		_provider.SuggestionResponses.Enqueue("df -h");
+
+		await NewLoop(
+				noticeWait: TimeSpan.FromMilliseconds(20),
+				cutoffWait: TimeSpan.FromSeconds(30))
+			.RunAsync("summarize", TestContext.Current.CancellationToken);
+
+		Assert.Equal(
+			[Prompts.WithPipedInput("summarize", "disk full")],
+			_provider.SuggestionPrompts);
+		Assert.Equal(string.Empty, _io.Errors.ToString());
+	}
+
+	[Fact]
+	public async Task PromptArgs_SlowPipe_StderrOnTerminal_SaysSoAndWaits()
+	{
+		// stderr on a terminal counts as someone watching, even when
+		// /dev/tty can't be opened (setsid).
+		PipeIn(string.Empty);
+		_io.StdinQuietFor = TimeSpan.FromMilliseconds(300);
+		_io.StdinAfterQuiet = "error CS1002: ; expected\n";
+		_io.HasTerminal = false;
+		_provider.SuggestionResponses.Enqueue("dotnet build");
+
+		await NewLoop(
+				noticeWait: TimeSpan.FromMilliseconds(20),
+				cutoffWait: TimeSpan.FromMilliseconds(60))
+			.RunAsync("fix this", TestContext.Current.CancellationToken);
+
+		Assert.Equal(
+			[Prompts.WithPipedInput("fix this", "error CS1002: ; expected")],
+			_provider.SuggestionPrompts);
+		Assert.Equal(
+			Strings.StillWaitingForPipedInput(0) + Environment.NewLine,
+			_io.Errors.ToString());
+	}
+
+	[Fact]
+	public async Task PromptArgs_SlowPipe_StderrCaptured_TellsTheTerminal()
+	{
+		// ssh host cat app.log | shelly "summarize" 2>/dev/null
+		PipeIn(string.Empty);
+		_io.StdinQuietFor = TimeSpan.FromMilliseconds(300);
+		_io.StdinAfterQuiet = "disk full\n";
+		_io.IsErrorRedirected = true;
+		_provider.SuggestionResponses.Enqueue("df -h");
+
+		await NewLoop(
+				noticeWait: TimeSpan.FromMilliseconds(20),
+				cutoffWait: TimeSpan.FromMilliseconds(60))
+			.RunAsync("summarize", TestContext.Current.CancellationToken);
+
+		Assert.Equal(
+			[Prompts.WithPipedInput("summarize", "disk full")],
+			_provider.SuggestionPrompts);
+		Assert.Equal(
+			[Strings.StillWaitingForPipedInput(0)],
+			_io.TerminalNotices);
+		Assert.Equal(string.Empty, _io.Errors.ToString());
+	}
+
+	[Fact]
+	public async Task PipedPrompt_SlowPipe_NoTerminal_WaitsQuietly()
+	{
+		PipeIn(string.Empty);
+		_io.StdinQuietFor = TimeSpan.FromMilliseconds(300);
+		_io.StdinAfterQuiet = "list files\n";
+		_io.IsErrorRedirected = true;
+		_io.HasTerminal = false;
+		_provider.SuggestionResponses.Enqueue("ls");
+
+		await NewLoop(
+				noticeWait: TimeSpan.FromMilliseconds(20),
+				cutoffWait: TimeSpan.FromMilliseconds(60))
+			.RunAsync(null, TestContext.Current.CancellationToken);
+
+		Assert.Equal(["list files"], _provider.SuggestionPrompts);
+		Assert.Equal(string.Empty, _io.Errors.ToString());
 	}
 
 	[Fact]

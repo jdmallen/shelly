@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>Dane z potoku przekraczają maksimum {0:N0} KB (pipedInput.maxKilobytes), więc nic nie zostało wysłane.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Wciąż czekam na koniec danych z potoku (na razie {0:N0} KB). Naciśnij Ctrl+C, aby przerwać.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>W ciągu {0} s nic nie przyszło z potoku i nie ma terminala, więc wysłano samo polecenie.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Wysłać mimo to?</value>
 	</data>

@@ -78,6 +78,14 @@
 		<value>Piped input is over the {0:N0} KB maximum (pipedInput.maxKilobytes), so nothing was sent.</value>
 		<comment>{0} is the maximum in kilobytes. pipedInput.maxKilobytes is a config key and stays untranslated.</comment>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Still waiting for piped input to end ({0:N0} KB so far). Press Ctrl+C to stop.</value>
+		<comment>{0} is the size read so far in kilobytes. Shown on stderr when piped input has not ended after a second.</comment>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>No piped input arrived within {0} seconds and there's no terminal, so the prompt was sent on its own.</value>
+		<comment>{0} is the wait in seconds. Shown when a prompt was given as arguments, stdin is a pipe that sent nothing, and there is no terminal (an editor plugin, cron).</comment>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Send it anyway?</value>
 		<comment>Asked after the piped-input size warning; answered with y or n, which stay untranslated.</comment>

@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>L'input ricevuto dalla pipe supera il massimo di {0:N0} KB (pipedInput.maxKilobytes), quindi non è stato inviato nulla.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Sto ancora aspettando la fine dell'input dalla pipe (finora {0:N0} KB). Premi Ctrl+C per fermare.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>Nessun input dalla pipe entro {0} secondi e nessun terminale, quindi è stata inviata solo la richiesta.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Inviarlo comunque?</value>
 	</data>

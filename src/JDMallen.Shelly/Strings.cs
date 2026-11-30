@@ -46,6 +46,12 @@ internal static class Strings
 			estimatedTokens,
 			limitKilobytes);
 
+	public static string StillWaitingForPipedInput(int sizeKilobytes) =>
+		Format("StillWaitingForPipedInputFormat", sizeKilobytes);
+
+	public static string NoPipedInputArrived(int seconds) =>
+		Format("NoPipedInputArrivedFormat", seconds);
+
 	public static string PipedInputTooLarge(int maxKilobytes) =>
 		Format("PipedInputTooLargeFormat", maxKilobytes);
 

@@ -74,6 +74,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>La entrada canalizada supera el máximo de {0:N0} KB (pipedInput.maxKilobytes), así que no se envió nada.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Sigo esperando a que termine la entrada canalizada ({0:N0} KB por ahora). Pulsa Ctrl+C para detenerlo.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>No llegó entrada canalizada en {0} segundos y no hay terminal, así que se envió solo el prompt.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>¿Enviarla de todos modos?</value>
 	</data>

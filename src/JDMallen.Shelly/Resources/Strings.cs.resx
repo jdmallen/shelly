@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>Vstup z roury přesahuje maximum {0:N0} KB (pipedInput.maxKilobytes), takže nic nebylo odesláno.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Stále čekám na konec vstupu z roury (zatím {0:N0} KB). Zastav to pomocí Ctrl+C.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>Během {0} s z roury nic nepřišlo a není k dispozici terminál, proto byl odeslán jen samotný dotaz.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Přesto odeslat?</value>
 	</data>

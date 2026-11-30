@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>Pipe ile gelen girdi {0:N0} KB üst sınırını (pipedInput.maxKilobytes) aşıyor, bu yüzden hiçbir şey gönderilmedi.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Pipe ile gelen girdinin bitmesi hâlâ bekleniyor (şu ana kadar {0:N0} KB). Durdurmak için Ctrl+C'ye bas.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>{0} saniye içinde pipe ile girdi gelmedi ve terminal yok, bu yüzden yalnızca istem gönderildi.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Yine de gönderilsin mi?</value>
 	</data>

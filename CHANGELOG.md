@@ -25,7 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   maximum it stops and exits 1.
 - **`cat app.log | shelly "summarize this"` dropped the log**: with a prompt
   in the arguments, piped input was never read. It's now sent along as
-  context for the prompt, within the same size limits.
+  context for the prompt, within the same size limits. A pipe that a
+  program opens and never writes to doesn't hang it: with no terminal and
+  nothing piped after 3 seconds, the prompt goes on its own.
+- **Waiting on piped input was silent**: if the input hasn't ended after a
+  second, shelly now says so on the terminal, even with stderr captured
+  (Ctrl+C stops it).
 - **`tail -f app.log | shelly` waited forever**: input still arriving past
   the confirm limit is now asked about with the size so far, after a pause
   or about a second at most. A yes sends what has arrived within about

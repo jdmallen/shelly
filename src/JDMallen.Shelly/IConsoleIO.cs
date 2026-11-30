@@ -25,6 +25,12 @@ internal interface IConsoleIO
 	/// </summary>
 	bool IsOutputRedirected { get; }
 
+	/// <summary>
+	/// True when stderr is piped or captured: nobody is watching for a
+	/// progress notice.
+	/// </summary>
+	bool IsErrorRedirected { get; }
+
 	void Write(string text, ConsoleColor? color = null);
 
 	void WriteLine(string text = "", ConsoleColor? color = null);
@@ -54,6 +60,13 @@ internal interface IConsoleIO
 	/// </summary>
 	bool? ConfirmOnTerminal(string message, string question);
 
+	/// <summary>
+	/// Shows <paramref name="message" /> on the terminal itself, for when
+	/// stderr is captured. False when there is no terminal (cron, an editor
+	/// plugin).
+	/// </summary>
+	bool WriteToTerminal(string message);
+
 	ConsoleKey ReadKey();
 
 	/// <summary>
@@ -71,6 +84,8 @@ internal sealed class SystemConsoleIO : IConsoleIO
 	public bool IsInputRedirected => Console.IsInputRedirected;
 
 	public bool IsOutputRedirected => Console.IsOutputRedirected;
+
+	public bool IsErrorRedirected => Console.IsErrorRedirected;
 
 	public void Write(string text, ConsoleColor? color = null)
 	{
@@ -131,6 +146,25 @@ internal sealed class SystemConsoleIO : IConsoleIO
 		{
 			// No controlling terminal: opening /dev/tty fails with ENXIO.
 			return null;
+		}
+	}
+
+	public bool WriteToTerminal(string message)
+	{
+		string path = OperatingSystem.IsWindows() ? "CONOUT$" : "/dev/tty";
+		try
+		{
+			using var output = new StreamWriter(
+				new FileStream(path, FileMode.Open, FileAccess.Write));
+			output.WriteLine(message);
+
+			return true;
+		}
+		catch (Exception ex) when (ex is IOException
+									   or UnauthorizedAccessException)
+		{
+			// No controlling terminal: opening /dev/tty fails with ENXIO.
+			return false;
 		}
 	}
 

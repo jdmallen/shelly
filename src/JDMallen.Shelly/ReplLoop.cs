@@ -84,7 +84,8 @@ internal sealed class ReplLoop
 		{
 			// The request came as arguments, so piped input is context for it
 			// (cat error.log | shelly "fix this"), within the same limits.
-			string? pipedInput = await ReadPipedInputAsync(cancellationToken);
+			string? pipedInput =
+				await ReadPipedInputAsync(true, cancellationToken);
 			if (pipedInput is null)
 			{
 				return new ReplResult.Failed();
@@ -119,7 +120,7 @@ internal sealed class ReplLoop
 				{
 					// Piped input is read whole: a prompt may span several
 					// lines. Null means refused or declined, already said.
-					line = await ReadPipedInputAsync(cancellationToken);
+					line = await ReadPipedInputAsync(false, cancellationToken);
 					if (line is null)
 					{
 						return new ReplResult.Failed();
@@ -218,6 +219,22 @@ internal sealed class ReplLoop
 		TimeSpan.FromSeconds(1);
 
 	/// <summary>
+	/// How long piped input may take to end before shelly says it's still
+	/// waiting.
+	/// </summary>
+	internal TimeSpan PipedInputNoticeWait { get; init; } =
+		TimeSpan.FromSeconds(1);
+
+	/// <summary>
+	/// With no terminal, how long context for a prompt given as arguments
+	/// may take to start before shelly gives up on it: a program that opened
+	/// stdin and never writes to it. Long enough for a slow first line
+	/// (<c>ssh host cat app.log</c>); counted from the start of the read.
+	/// </summary>
+	internal TimeSpan PipedInputCutoffWait { get; init; } =
+		TimeSpan.FromSeconds(3);
+
+	/// <summary>
 	/// Reads piped input. Past <see cref="PipedInputConfig.ConfirmKilobytes" />
 	/// it reads on briefly, so the question can usually give the full size,
 	/// then asks on the terminal. After a yes, input still arriving gets one
@@ -225,7 +242,16 @@ internal sealed class ReplLoop
 	/// <see cref="PipedInputConfig.MaxKilobytes" /> it stops reading and
 	/// refuses. Null when nothing is to be sent; the reason is on stderr.
 	/// </summary>
+	/// <param name="isContext">
+	/// True when the input is context for a prompt given as arguments. With
+	/// no terminal (an editor plugin, cron) and none arrived after
+	/// <see cref="PipedInputCutoffWait" />, the prompt goes alone, as when
+	/// shelly ignored stdin there. With a terminal, someone sees the notice
+	/// instead, so a slow producer (<c>make | shelly "fix this"</c>) isn't
+	/// cut off.
+	/// </param>
 	private async Task<string?> ReadPipedInputAsync(
+		bool isContext,
 		CancellationToken cancellationToken)
 	{
 		var reader = new PipedInputReader(_io);
@@ -236,8 +262,51 @@ internal sealed class ReplLoop
 		long? firstLimit = confirmBytes <= maxBytes || maxBytes is null
 			? confirmBytes
 			: maxBytes;
-		PipedInputReader.Stop stop =
-			await reader.ReadAsync(firstLimit, cancellationToken);
+		PipedInputReader.Stop stop = await reader.ReadBrieflyAsync(
+			firstLimit,
+			Timeout.InfiniteTimeSpan,
+			PipedInputNoticeWait,
+			cancellationToken);
+		if (stop == PipedInputReader.Stop.Idle)
+		{
+			// Otherwise a pipe that stays open would wait in silence. With
+			// stderr captured, the terminal itself, if there is one.
+			string notice = Strings.StillWaitingForPipedInput(
+				(int)((reader.Bytes + 1023) / 1024));
+			bool hasTerminal = true;
+			if (!_io.IsErrorRedirected)
+			{
+				_io.WriteError(notice);
+			}
+			else
+			{
+				hasTerminal = _io.WriteToTerminal(notice);
+			}
+
+			if (isContext && reader.Length == 0 && !hasTerminal)
+			{
+				stop = await reader.ReadBrieflyAsync(
+					firstLimit,
+					Timeout.InfiniteTimeSpan,
+					PipedInputCutoffWait - PipedInputNoticeWait,
+					cancellationToken);
+				if (stop == PipedInputReader.Stop.Idle && reader.Length == 0)
+				{
+					_io.WriteError(
+						Strings.NoPipedInputArrived(
+							(int)Math.Ceiling(
+								PipedInputCutoffWait.TotalSeconds)));
+
+					return string.Empty;
+				}
+			}
+
+			if (stop == PipedInputReader.Stop.Idle)
+			{
+				stop = await reader.ReadAsync(firstLimit, cancellationToken);
+			}
+		}
+
 		if (stop == PipedInputReader.Stop.End)
 		{
 			return reader.Text;

@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>Die Eingabe über die Pipe ist größer als das Maximum von {0:N0} KB (pipedInput.maxKilobytes), daher wurde nichts gesendet.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Warte noch auf das Ende der Eingabe über die Pipe (bisher {0:N0} KB). Mit Strg+C abbrechen.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>Innerhalb von {0} Sekunden kam keine Eingabe über die Pipe und es gibt kein Terminal, daher wurde nur der Prompt gesendet.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Trotzdem senden?</value>
 	</data>

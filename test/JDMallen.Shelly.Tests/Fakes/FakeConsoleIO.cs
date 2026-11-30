@@ -10,6 +10,8 @@ internal sealed class FakeConsoleIO : IConsoleIO
 
 	public bool IsOutputRedirected { get; set; }
 
+	public bool IsErrorRedirected { get; set; }
+
 	/// <summary>
 	/// The rest of stdin, for <see cref="ReadInputAsync" />: the part that
 	/// arrives at once.
@@ -27,6 +29,15 @@ internal sealed class FakeConsoleIO : IConsoleIO
 	public string StdinAfterAnswer { get; set; } = string.Empty;
 
 	public bool StdinStaysOpenAfterAnswer { get; set; }
+
+	/// <summary>
+	/// Set: after <see cref="StdinRemainder" />, the pipe stays quiet this
+	/// long, then sends <see cref="StdinAfterQuiet" /> and ends (a slow
+	/// producer).
+	/// </summary>
+	public TimeSpan? StdinQuietFor { get; set; }
+
+	public string StdinAfterQuiet { get; set; } = string.Empty;
 
 	/// <summary>
 	/// Set: stdin never ends, a little of this character at a time with a
@@ -87,6 +98,13 @@ internal sealed class FakeConsoleIO : IConsoleIO
 			StdinRemainder = StdinAfterAnswer;
 		}
 
+		if (StdinRemainder.Length == 0 && StdinQuietFor is { } quiet)
+		{
+			StdinQuietFor = null;
+			await Task.Delay(quiet);
+			StdinRemainder = StdinAfterQuiet;
+		}
+
 		int count = Math.Min(buffer.Length, StdinRemainder.Length);
 		StdinRemainder.AsSpan(0, count).CopyTo(buffer.Span);
 		StdinRemainder = StdinRemainder[count..];
@@ -104,6 +122,24 @@ internal sealed class FakeConsoleIO : IConsoleIO
 	public bool? TerminalAnswer { get; set; }
 
 	public List<string> TerminalMessages { get; } = [];
+
+	/// <summary>
+	/// Whether <see cref="WriteToTerminal" /> finds a terminal. Separate from
+	/// <see cref="TerminalAnswer" />, whose null default means none.
+	/// </summary>
+	public bool HasTerminal { get; set; } = true;
+
+	public List<string> TerminalNotices { get; } = [];
+
+	public bool WriteToTerminal(string message)
+	{
+		if (HasTerminal)
+		{
+			TerminalNotices.Add(message);
+		}
+
+		return HasTerminal;
+	}
 
 	public bool? ConfirmOnTerminal(string message, string question)
 	{

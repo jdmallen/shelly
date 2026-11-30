@@ -73,6 +73,12 @@
 	<data name="PipedInputTooLargeFormat" xml:space="preserve">
 		<value>De invoer via de pipe is groter dan het maximum van {0:N0} KB (pipedInput.maxKilobytes), dus er is niets verstuurd.</value>
 	</data>
+	<data name="StillWaitingForPipedInputFormat" xml:space="preserve">
+		<value>Wacht nog tot de invoer via de pipe klaar is (tot nu toe {0:N0} KB). Druk op Ctrl+C om te stoppen.</value>
+	</data>
+	<data name="NoPipedInputArrivedFormat" xml:space="preserve">
+		<value>Binnen {0} seconden kwam er niets via de pipe en er is geen terminal, dus alleen de prompt is verstuurd.</value>
+	</data>
 	<data name="SendAnywayPrompt" xml:space="preserve">
 		<value>Toch versturen?</value>
 	</data>
