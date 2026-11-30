@@ -80,6 +80,21 @@ internal sealed class ReplLoop
 		CancellationToken cancellationToken = default)
 	{
 		string? prompt = initialPrompt;
+		if (!string.IsNullOrWhiteSpace(prompt) && _io.IsInputRedirected)
+		{
+			// The request came as arguments, so piped input is context for it
+			// (cat error.log | shelly "fix this"), within the same limits.
+			string? pipedInput = await ReadPipedInputAsync(cancellationToken);
+			if (pipedInput is null)
+			{
+				return new ReplResult.Failed();
+			}
+
+			if (!string.IsNullOrWhiteSpace(pipedInput))
+			{
+				prompt = Prompts.WithPipedInput(prompt, pipedInput.Trim());
+			}
+		}
 
 		while (true)
 		{

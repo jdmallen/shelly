@@ -558,6 +558,66 @@ public class ReplLoopTests
 	}
 
 	[Fact]
+	public async Task PromptArgs_WithPipedInput_SendsBoth()
+	{
+		PipeIn("Permission denied: /var/log/app.log\n");
+		_provider.SuggestionResponses.Enqueue("chmod 644 /var/log/app.log");
+
+		ReplResult result = await NewLoop()
+			.RunAsync("fix this", TestContext.Current.CancellationToken);
+
+		Assert.IsType<ReplResult.Quit>(result);
+		Assert.Equal(
+			[
+				Prompts.WithPipedInput(
+					"fix this",
+					"Permission denied: /var/log/app.log"),
+			],
+			_provider.SuggestionPrompts);
+	}
+
+	[Fact]
+	public async Task PromptArgs_EmptyPipe_SendsTheRequestAlone()
+	{
+		// cron: stdin is /dev/null.
+		PipeIn(string.Empty);
+		_provider.SuggestionResponses.Enqueue("ls");
+
+		await NewLoop()
+			.RunAsync("list files", TestContext.Current.CancellationToken);
+
+		Assert.Equal(["list files"], _provider.SuggestionPrompts);
+	}
+
+	[Fact]
+	public async Task PromptArgs_PipeOverTheMax_SendsNothing()
+	{
+		PipeIn(new string('a', 64 * 1024));
+
+		ReplResult result = await NewLoop(
+				pipedInput: new PipedInputConfig { MaxKilobytes = 1 })
+			.RunAsync("summarize this", TestContext.Current.CancellationToken);
+
+		Assert.IsType<ReplResult.Failed>(result);
+		Assert.Empty(_provider.SuggestionPrompts);
+		Assert.Contains(Strings.PipedInputTooLarge(1), _io.Errors.ToString());
+	}
+
+	[Fact]
+	public async Task PromptArgs_PipeOverTheLimit_NoTerminal_SendsNothing()
+	{
+		PipeIn(new string('a', CONFIRM_BYTES + 1));
+		_io.TerminalAnswer = null;
+
+		ReplResult result = await NewLoop()
+			.RunAsync("summarize this", TestContext.Current.CancellationToken);
+
+		Assert.IsType<ReplResult.Failed>(result);
+		Assert.Empty(_provider.SuggestionPrompts);
+		Assert.Contains(Strings.NoTerminalToConfirm, _io.Errors.ToString());
+	}
+
+	[Fact]
 	public async Task PipedStdinToTerminal_PrintsTheCommandEscaped()
 	{
 		_io.IsInteractive = false;

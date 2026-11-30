@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`yes | shelly` ran out of memory**: piped input was read whole before
   its size was checked. shelly now reads up to the limit, and past the
   maximum it stops and exits 1.
+- **`cat app.log | shelly "summarize this"` dropped the log**: with a prompt
+  in the arguments, piped input was never read. It's now sent along as
+  context for the prompt, within the same size limits.
 - **`tail -f app.log | shelly` waited forever**: input still arriving past
   the confirm limit is now asked about with the size so far, after a pause
   or about a second at most. A yes sends what has arrived within about

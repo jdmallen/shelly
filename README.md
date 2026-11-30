@@ -402,6 +402,17 @@ after a yes, so `yes | shelly` exits 1 right away. The limits are
 `pipedInput.confirmKilobytes` and `pipedInput.maxKilobytes` in
 `config.json`; `0`, `null` or a negative value removes that limit.
 
+With a prompt in the arguments, piped input is sent along as context for it,
+within the same limits:
+
+```sh
+cat error.log | shelly fix the permission problem in this
+```
+
+In a loop that reads its own input (`while read f; do ... done < list`),
+shelly would read the rest of the list too, as `ssh` does without `-n`. Give
+it `< /dev/null` there: `shelly describe "$f" < /dev/null`.
+
 Quotation marks around the prompt are optional — `shelly` joins all positional
 arguments into a single prompt. Use quotes only when the prompt contains
 characters your shell would otherwise interpret (pipes, redirects, semicolons,
